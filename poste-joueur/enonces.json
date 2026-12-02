@@ -1,0 +1,296 @@
+[
+ {
+  "id": "01",
+  "name": "Balise de détresse",
+  "category": "Divers",
+  "difficulty": "Very Easy",
+  "value": 25,
+  "description": "La balise de détresse de la station émet encore. Confirme que tu reçois bien les transmissions : relève le **code de confirmation** affiché dans le message d'accueil.\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "Un flag se recopie tel quel, accolades comprises.",
+  "files": [
+   "message_accueil.txt"
+  ],
+  "dir": "01-balise-de-detresse",
+  "ci": false,
+  "hash": "31b0951cb734ee57d19d4cf12d9029b5c187597a907193266dc308c10efaeaca"
+ },
+ {
+  "id": "02",
+  "name": "Fréquence d'urgence",
+  "category": "Crypto",
+  "difficulty": "Very Easy",
+  "value": 25,
+  "description": "Un canal radio répète sans cesse la même chaîne illisible. Ce n'est pas du chiffrement : le message a juste été **encodé**.\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "Pense à CyberChef et à l'opération « From Base64 ».",
+  "files": [
+   "frequence.txt"
+  ],
+  "dir": "02-frequence-d-urgence",
+  "ci": false,
+  "hash": "d6cbe92edebaef53652d4a423d4ce2e7d413f865303d8f238439588131e30331"
+ },
+ {
+  "id": "03",
+  "name": "Carnet de bord",
+  "category": "Forensics",
+  "difficulty": "Very Easy",
+  "value": 25,
+  "description": "Le carnet de bord numérique est corrompu : impossible de l'ouvrir normalement. Pourtant, du **texte lisible** subsiste dans ce fichier binaire.\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "La commande `strings`, combinée à `grep`, fait des merveilles.",
+  "files": [
+   "carnet.bin"
+  ],
+  "dir": "03-carnet-de-bord",
+  "ci": false,
+  "hash": "7b95b317ff2865c133a949915bebdbd23feb6f4bb2c0042eaa32fe3146550119"
+ },
+ {
+  "id": "04",
+  "name": "Rotation d'antenne",
+  "category": "Crypto",
+  "difficulty": "Easy",
+  "value": 50,
+  "description": "L'antenne principale a subi une rotation de **13 crans**. Le message qu'elle capte redevient lisible une fois remis d'aplomb.\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "Un chiffrement de César très célèbre : ROT13.",
+  "files": [
+   "antenne.txt"
+  ],
+  "dir": "04-rotation-d-antenne",
+  "ci": false,
+  "hash": "32cdbfaeeaf80dff092bf3421fc7179ed361508572407e7f54d4465c47681b16"
+ },
+ {
+  "id": "05",
+  "name": "Transmission multi-couches",
+  "category": "Crypto",
+  "difficulty": "Easy",
+  "value": 75,
+  "description": "Un signal a été empilé en **plusieurs couches** d'encodage avant d'être émis. Pèle-les une par une, dans le bon ordre.\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "Dans CyberChef, « XOR Brute Force » teste toutes les clés d'un octet, et « Magic » aide à deviner la couche suivante.",
+  "files": [
+   "transmission.txt"
+  ],
+  "dir": "05-transmission-multi-couches",
+  "ci": false,
+  "hash": "b1136cba129238376bf35e3950b2242288a9b681a56299f95354fa01378680cf"
+ },
+ {
+  "id": "06",
+  "name": "Métadonnées du cliché",
+  "category": "Forensics",
+  "difficulty": "Easy",
+  "value": 50,
+  "description": "Cette photo de la coque a été prise par un drone de maintenance. Le drone a pris l'habitude de laisser une **note cachée** dans ses images.\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "Les métadonnées d'une image se lisent avec `exiftool`. Regarde le champ `Comment`.",
+  "files": [
+   "coque.jpg"
+  ],
+  "dir": "06-metadonnees-du-cliche",
+  "ci": false,
+  "hash": "738c8264f9dd3de4556960258a9e12b0eda2659f1f86c7d3fcd9d165f84e89ca"
+ },
+ {
+  "id": "07",
+  "name": "Fichier déguisé",
+  "category": "Forensics",
+  "difficulty": "Easy",
+  "value": 50,
+  "description": "Le schéma du circuit de secours, `schema.pdf`, refuse de s'ouvrir dans le lecteur PDF. Son **extension ment**.\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "La commande `file` indique le vrai type d'un fichier, quel que soit son nom.",
+  "files": [
+   "schema.pdf"
+  ],
+  "dir": "07-fichier-deguise",
+  "ci": false,
+  "hash": "eda369e592f42069af25abdcb432da058c72011ad2a89b7896678c00c87831a6"
+ },
+ {
+  "id": "08",
+  "name": "Passager clandestin",
+  "category": "Forensics",
+  "difficulty": "Easy",
+  "value": 75,
+  "description": "Ce cliché de la soute pèse bien plus lourd qu'une simple image. Quelque chose est **accroché après la fin** du fichier.\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "Parfois un passager clandestin se cache à la fin d'un fichier : `binwalk` sait le repérer et l'extraire (`-e`).",
+  "files": [
+   "image_soute.jpg"
+  ],
+  "dir": "08-passager-clandestin",
+  "ci": false,
+  "hash": "12d734692ab88d207bd0d9b36ca7fb41209723adc80ef6c1a35668a4fdb91ae7"
+ },
+ {
+  "id": "09",
+  "name": "Image sous l'image",
+  "category": "Stégano",
+  "difficulty": "Easy",
+  "value": 75,
+  "description": "Les capteurs ont enregistré cette image, mais un message dort dans les **bits de poids faible** (LSB) de ses pixels.\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "Un outil spécialisé dans la stégano LSB des PNG : `zsteg` (essaie l'option `-a`).",
+  "files": [
+   "capteur.png"
+  ],
+  "dir": "09-image-sous-l-image",
+  "ci": false,
+  "hash": "b5ae36725f4ef00b2b84c8c49839c0d5993b8ab0f20e91430e861ecf60e9ebe3"
+ },
+ {
+  "id": "10",
+  "name": "Coffre verrouillé",
+  "category": "Stégano",
+  "difficulty": "Easy",
+  "value": 75,
+  "description": "Un coffre de données est scellé dans cette image par un **mot de passe simple**, lié à la mission de la station.\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "`steghide extract -sf coffre.jpg`. Le mot de passe est un mot évident du thème : orbite, station, secours…",
+  "files": [
+   "coffre.jpg"
+  ],
+  "dir": "10-coffre-verrouille",
+  "ci": false,
+  "hash": "8385c09e360714ab705fc0ecc255f8c2c9483b87aa571d55662d651404d29ac9"
+ },
+ {
+  "id": "11",
+  "name": "Écho dans le vide",
+  "category": "Stégano",
+  "difficulty": "Easy",
+  "value": 100,
+  "description": "Un enregistrement capté dans le vide spatial ne ressemble à rien. Mais on murmure qu'il se **voit** mieux qu'il ne s'entend.\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "Ouvre le fichier dans Audacity (ou Sonic Visualiser) et affiche le **spectrogramme**.",
+  "files": [
+   "echo.wav"
+  ],
+  "dir": "11-echo-dans-le-vide",
+  "ci": false,
+  "hash": "354286bb49b9578fd7a33c0b2db0dfb414d2a43132ffa134ec5f3e22712970e5"
+ },
+ {
+  "id": "12",
+  "name": "Transmissions interceptées",
+  "category": "Réseau",
+  "difficulty": "Easy",
+  "value": 75,
+  "description": "Une capture des communications de la station a été interceptée. Parmi les échanges, un **message important** transite en clair.\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "Dans Wireshark : filtre `http`, puis clic droit sur un paquet → Follow → TCP Stream.",
+  "files": [
+   "transmissions.pcap"
+  ],
+  "dir": "12-transmissions-interceptees",
+  "ci": false,
+  "hash": "e4b7132c89fc5df261a04256b83b83e056e448485acedfcd9bc45105712c9b96"
+ },
+ {
+  "id": "13",
+  "name": "Boîte noire du module",
+  "category": "Forensics",
+  "difficulty": "Easy",
+  "value": 100,
+  "description": "La boîte noire du module de secours **empile plusieurs couches** de données. Déterre-les l'une après l'autre.\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "Commence par les métadonnées de l'image, puis regarde ce qui est accroché au fichier.",
+  "files": [
+   "boite_noire.jpg"
+  ],
+  "dir": "13-boite-noire-du-module",
+  "ci": false,
+  "hash": "a178d05847f4879509967f1eac40b1e1597f9961e02fb7e294b17596abaca22d"
+ },
+ {
+  "id": "14",
+  "name": "Registre orbital",
+  "category": "OSINT",
+  "difficulty": "Easy",
+  "value": 100,
+  "description": "Le registre public (fictif) de la station recense les modules et leur **nom de code** : {{REGISTRE_URL}}\n\nLe journal d'affectation, en pièce jointe, indique le **statut** de chaque module. En recoupant les deux sources, retrouve le **nom de code du module de secours**.\n\nFormat du flag : l'information trouvée, en minuscules, mots séparés par `_` (exemple de format : `module_de_secours`).",
+  "hint": "Repère dans `registre.csv` le module dont le statut est `secours`, puis cherche son nom de code sur la page du registre.",
+  "files": [
+   "registre.csv"
+  ],
+  "dir": "14-registre-orbital",
+  "ci": true,
+  "hash": "6d2ebf0cabced060b55e8e70bb9892ed377f4a00da51d10744fce2a65bd7f748"
+ },
+ {
+  "id": "15",
+  "name": "Panneau de maintenance",
+  "category": "Web",
+  "difficulty": "Easy",
+  "value": 75,
+  "description": "Le panneau de maintenance de la station semble vide : {{WEB_URL}}/\n\nMais le technicien de bord y avait laissé une **console de secours**. Retrouve-la et prouve que tu as le bon badge.\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "Regarde le code source de la page (clic droit → Afficher la source), puis `/robots.txt`, puis l'onglet Application → Cookies des DevTools (F12).",
+  "files": [],
+  "dir": null,
+  "ci": false,
+  "hash": "0e644a1b693b2595456e2f21e5ba102838ccfde89d44015de52f3cea3ef53cd3"
+ },
+ {
+  "id": "16",
+  "name": "Console d'amarrage",
+  "category": "Web",
+  "difficulty": "Easy",
+  "value": 100,
+  "description": "La console d'amarrage demande un identifiant de technicien : {{WEB_URL}}/amarrage\n\nLe formulaire a été codé à la va-vite : il ne vérifie pas correctement ce qu'on lui envoie.\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "Une injection SQL basique : essaie de refermer la condition avec `' OR '1'='1' -- ` dans le champ identifiant.",
+  "files": [],
+  "dir": null,
+  "ci": false,
+  "hash": "1c8bdb95d60498190fdbbd43a1240f7e7b52299d0f7c72b113c16c1823cbf320"
+ },
+ {
+  "id": "17",
+  "name": "Ordinateur de bord",
+  "category": "Forensics",
+  "difficulty": "Easy",
+  "value": 100,
+  "description": "Voici un **dump** (copie) du système de fichiers de l'ordinateur de bord. Quelque part, le journal de bord a été sauvegardé. À toi de fouiller l'arborescence.\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "Les logs racontent ce que le système a fait : cherche ce qui a été copié, puis vérifie le vrai type du fichier obtenu.",
+  "files": [
+   "ordinateur_de_bord.tar.gz"
+  ],
+  "dir": "17-ordinateur-de-bord",
+  "ci": false,
+  "hash": "0acf20a3aea1061cc0960b48f010e8c16a2b8f97d06802caa669c6e9714d6685"
+ },
+ {
+  "id": "B1",
+  "name": "Code-barres de la soute",
+  "category": "Divers",
+  "difficulty": "Easy",
+  "value": 50,
+  "description": "Un QR code collé sur une caisse de la soute est **abîmé**, mais l'information qu'il contient est vitale.\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "Un QR code possède une redondance intégrée (correction d'erreurs) : un lecteur peut souvent le lire malgré les dégâts. Essaie `zbarimg` ou un lecteur sur téléphone.",
+  "files": [
+   "soute.png"
+  ],
+  "dir": "B1-code-barres-de-la-soute",
+  "ci": false,
+  "hash": "16553d6a65d7dd7580e1d0ffa89558cc0752095514e1ba15d592492c4b17b1be"
+ },
+ {
+  "id": "B2",
+  "name": "Langage machine",
+  "category": "Divers",
+  "difficulty": "Easy",
+  "value": 50,
+  "description": "Un terminal de la station ne répond plus qu'en **langage machine ésotérique**. Fais-le tourner pour lire son message.\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "Des `+ - . [ ] < >` : ce langage s'appelle Brainfuck. Un interpréteur en ligne (ou CyberChef) l'exécute.",
+  "files": [
+   "terminal.bf"
+  ],
+  "dir": "B2-langage-machine",
+  "ci": false,
+  "hash": "83239cb761e8427da0c82300c31005f98e237dd9cb88d1fbfc600b324580da0c"
+ },
+ {
+  "id": "B3",
+  "name": "Archive voisine",
+  "category": "Web",
+  "difficulty": "Easy",
+  "value": 50,
+  "description": "Les archives de la station sont consultables ici : {{WEB_URL}}/archives?doc=1\n\nTu n'as accès qu'à l'archive n°1… mais est-ce vraiment la seule ?\n\nFormat du flag : `FLAG{...}`, à recopier tel quel, accolades comprises.",
+  "hint": "Le numéro de document est dans l'URL. Que se passe-t-il si tu le modifies ?",
+  "files": [],
+  "dir": null,
+  "ci": false,
+  "hash": "45fb4519636a82324d1a46807268f7c560b649c991c3110252cbbd7d805824d9"
+ }
+]

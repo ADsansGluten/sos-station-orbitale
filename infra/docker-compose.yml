@@ -1,0 +1,12 @@
+# Cibles du CTF « SOS Station Orbitale » - a lancer sur le serveur de la salle (reseau isole).
+# BIND_IP = adresse LAN du serveur (ex. 192.168.50.10) pour ne PAS publier sur toutes les interfaces.
+services:
+  cible-web:
+    build: ./cible-web
+    ports: ["${BIND_IP:-127.0.0.1}:8080:5000"]
+    restart: unless-stopped
+  registre:
+    image: nginx:alpine
+    volumes: ["./registre:/usr/share/nginx/html:ro"]
+    ports: ["${BIND_IP:-127.0.0.1}:8090:80"]
+    restart: unless-stopped

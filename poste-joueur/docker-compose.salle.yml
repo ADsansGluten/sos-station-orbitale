@@ -1,0 +1,37 @@
+# Mode SALLE : un seul serveur héberge le poste Linux ; chaque équipe s'y connecte en SSH depuis son PC.
+#   ./lancer-salle.sh        (génère un mot de passe, démarre, affiche la commande à donner aux élèves)
+# Variables : SOS_MOTDEPASSE (obligatoire), SOS_EQUIPES (30 par défaut), SSH_PORT (2222), BIND_IP (toutes les interfaces par défaut)
+services:
+  salle:
+    build:
+      context: ..
+      dockerfile: poste-joueur/Dockerfile
+      target: salle
+    hostname: station
+    environment:
+      SOS_MOTDEPASSE: ${SOS_MOTDEPASSE:?définis SOS_MOTDEPASSE (ou utilise lancer-salle.sh)}
+      SOS_EQUIPES: ${SOS_EQUIPES:-30}
+    ports: ["${BIND_IP:-0.0.0.0}:${SSH_PORT:-2222}:22"]
+    mem_limit: 6g
+    pids_limit: 4096
+    restart: unless-stopped
+    depends_on: [cible-web, registre]
+    networks: [ctf]
+  cible-web:
+    build: ../infra/cible-web
+    command: ["python", "-c", "import cible_web; cible_web.app.run(host='0.0.0.0', port=8080)"]
+    restart: unless-stopped
+    networks:
+      ctf:
+        aliases: [station.local]
+  registre:
+    image: nginx:alpine
+    volumes:
+      - ../infra/registre:/usr/share/nginx/html:ro
+      - ./registre.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+    networks:
+      ctf:
+        aliases: [registre.station.local]
+networks:
+  ctf: {}

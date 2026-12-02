@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""bf fichier.bf : petit interpréteur Brainfuck."""
+import sys
+p = open(sys.argv[1], encoding="utf-8", errors="ignore").read(); p = [c for c in p if c in "+-<>[].,"]
+st, m = [], {}
+for i, c in enumerate(p):
+    if c == "[": st.append(i)
+    elif c == "]": j = st.pop(); m[i] = j; m[j] = i
+t = [0] * 30000; ptr = i = 0; inp = sys.stdin.buffer
+while i < len(p):
+    c = p[i]
+    if c == "+": t[ptr] = (t[ptr] + 1) % 256
+    elif c == "-": t[ptr] = (t[ptr] - 1) % 256
+    elif c == ">": ptr += 1
+    elif c == "<": ptr -= 1
+    elif c == ".": sys.stdout.write(chr(t[ptr])); sys.stdout.flush()
+    elif c == ",": b = inp.read(1); t[ptr] = b[0] if b else 0
+    elif c == "[" and t[ptr] == 0: i = m[i]
+    elif c == "]" and t[ptr] != 0: i = m[i]
+    i += 1

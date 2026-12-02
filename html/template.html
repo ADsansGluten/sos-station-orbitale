@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOS Station Orbitale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" id="gfont">
+<noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<style>
+/* Thème « aurora » : verre dépoli, dégradés violet→cyan, grands rayons, accents par catégorie. */
+:root{
+  --bg:#07080f; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.08); --line:rgba(255,255,255,.10);
+  --ink:#eef0fa; --mute:#9aa1bd; --signal:#a78bfa; --signal2:#22d3ee; --ok:#34d399; --bad:#fb7185; --info:#67e8f9;
+  --grad:linear-gradient(135deg,#8b5cf6 0%,#6366f1 45%,#22d3ee 100%);
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r:16px; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:
+  radial-gradient(900px 500px at 12% -8%,rgba(139,92,246,.28),transparent 60%),
+  radial-gradient(800px 480px at 95% 0%,rgba(34,211,238,.18),transparent 60%),
+  radial-gradient(700px 500px at 50% 110%,rgba(99,102,241,.16),transparent 60%),var(--bg);background-attachment:fixed}
+a{color:var(--info)}
+code{font-family:var(--mono);background:rgba(255,255,255,.09);padding:1px 6px;border-radius:6px;font-size:.9em}
+h1,h2,h3{text-wrap:balance;margin:0;letter-spacing:-.02em}
+h1{font-size:30px;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(7,8,15,.62);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em;font-size:15px;white-space:nowrap}
+.brand::before{content:"";width:26px;height:26px;border-radius:9px;background:var(--grad);box-shadow:0 0 22px rgba(139,92,246,.55);flex:none}
+.brand small{color:var(--mute);font-weight:500;margin-left:2px;font-size:12px}
+.tabs{display:flex;gap:2px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:4px}
+.tabs button{background:none;border:0;border-radius:99px;padding:6px 14px;cursor:pointer;color:var(--mute);font-weight:500;font-size:14px;transition:.18s}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--grad);color:#fff;box-shadow:0 4px 16px rgba(99,102,241,.45)}
+.me{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:13px;flex-wrap:wrap}
+#teamname{color:var(--mute)}
+.score{font-family:var(--mono);font-weight:600;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:4px 12px;color:#fff}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:7px 14px;cursor:pointer;font-weight:500;transition:.18s}
+.btn:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.12);transform:translateY(-1px)}
+.btn.primary{background:var(--grad);border:0;color:#fff;font-weight:600;box-shadow:0 6px 20px rgba(99,102,241,.4)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.small{padding:4px 11px;font-size:13px;border-radius:10px}
+:focus-visible{outline:2px solid var(--signal2);outline-offset:2px}
+main{padding:26px 0 70px}
+.view{display:none}.view.on{display:block;animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lead{color:var(--mute);margin:6px 0 20px;max-width:72ch}
+/* hero */
+.hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:24px;padding:28px 30px;margin-bottom:22px;background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(34,211,238,.08) 60%,rgba(255,255,255,.03));display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.hero::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.35),transparent 68%);pointer-events:none}
+.hero h1{font-size:34px;background:linear-gradient(90deg,#fff,#c4b5fd 60%,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{margin:8px 0 0;max-width:60ch;position:relative;z-index:1}
+.ring{position:relative;width:112px;height:112px;z-index:1}
+.ring svg{transform:rotate(-90deg)}
+.ring .tx{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:700;font-size:22px;line-height:1.1}
+.ring .tx small{display:block;font-size:11px;font-weight:500;color:var(--mute)}
+.stats{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;position:relative;z-index:1}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 14px;font-size:13px;color:var(--mute)}
+.stat b{display:block;font-size:17px;color:#fff;font-family:var(--mono)}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.chips{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:4px}
+.chips button{background:none;border:0;border-radius:99px;padding:4px 14px;cursor:pointer;color:var(--mute);font-weight:500;font-size:13px}
+.chips button[aria-pressed="true"]{background:var(--panel2);color:#fff}
+.cat{--c:var(--signal);margin:30px 0 12px;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--c);display:flex;gap:10px;align-items:center}
+.cat::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.cat::after{content:"";flex:1;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{--c:var(--signal);position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:110px;transition:transform .2s,border-color .2s,box-shadow .2s;backdrop-filter:blur(6px)}
+.card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--c);opacity:.85}
+.card::after{content:"";position:absolute;inset:auto -30% -60% auto;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 70%);opacity:.0;transition:.3s;pointer-events:none}
+.card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.25);box-shadow:0 14px 36px rgba(0,0,0,.45)}
+.card:hover::after{opacity:.18}
+.card .t{font-weight:600;font-size:15.5px;letter-spacing:-.01em}
+.card .m{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-top:auto}
+.card.solved{border-color:rgba(52,211,153,.5);background:linear-gradient(0deg,rgba(52,211,153,.10),rgba(52,211,153,.10)),var(--panel)}
+.card.solved::before{background:var(--ok)}
+.pts{font-family:var(--mono);font-weight:600;color:#fff;background:var(--panel2);border-radius:99px;padding:1px 10px}
+.solved .pts{color:var(--ok);background:rgba(52,211,153,.14)}
+.tag{font-size:12px;font-weight:500;border-radius:99px;padding:1px 10px;color:var(--mute);background:var(--panel2)}
+.tag.ve{color:#67e8f9;background:rgba(34,211,238,.12)}
+.overlay{position:fixed;inset:0;background:rgba(4,5,12,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:flex-start;justify-content:center;padding:5vh 14px;overflow:auto;z-index:50}
+.overlay.on{display:flex}
+.modal{background:rgba(18,20,34,.92);border:1px solid rgba(255,255,255,.14);border-radius:22px;width:min(740px,100%);padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .22s ease both}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(10px)}to{opacity:1;transform:none}}
+.modal h2{font-size:22px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.modal .sub{font-size:13px;color:var(--mute);margin:6px 0 16px;display:flex;gap:10px;flex-wrap:wrap}
+.modal p{margin:0 0 10px}
+.sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin-bottom:10px;font-weight:600}
+.file{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;font-family:var(--mono);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.file .n{flex:1;min-width:140px;word-break:break-all}
+.flagrow{display:flex;gap:8px}
+input[type=text],input[type=number],input[type=password],select,textarea{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:9px 13px;width:100%;transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--signal);box-shadow:0 0 0 3px rgba(167,139,250,.25)}
+.flagrow input{font-family:var(--mono)}
+.fb{margin-top:10px;font-weight:600;min-height:22px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.hint{background:rgba(167,139,250,.10);border:1px solid rgba(167,139,250,.28);padding:10px 14px;border-radius:12px}
+.orga{background:rgba(251,191,36,.08);border:1px dashed rgba(251,191,36,.45);border-radius:14px;padding:12px 16px}
+.orga ol{margin:6px 0 0 18px;padding:0}
+table{border-collapse:collapse;width:100%}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+tr:last-child td{border-bottom:0}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:600}
+tbody tr:hover td{background:rgba(255,255,255,.03)}
+tr.me td{background:linear-gradient(90deg,rgba(139,92,246,.22),rgba(34,211,238,.08));font-weight:600}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.note{color:var(--mute);font-size:13px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;backdrop-filter:blur(6px)}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.subtabs button{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px 14px;cursor:pointer;color:var(--mute);font-size:13.5px;font-weight:500;transition:.18s}
+.subtabs button:hover{color:var(--ink)}
+.subtabs button[aria-selected="true"]{background:var(--grad);border-color:transparent;color:#fff}
+.tool{display:none}.tool.on{display:block}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.row label{font-size:13px;color:var(--mute)}
+.row select{width:auto;min-width:0}.row select.grow{flex:1;width:auto}
+.row input[type=number]{width:90px}
+.row input.grow,.row .grow{flex:1;min-width:160px}
+pre.out{background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0 0;overflow:auto;max-height:420px;font-family:var(--mono);font-size:12.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+pre.out.nowrap{white-space:pre;word-break:normal}
+.r{color:#fda4af}.b{color:#7dd3fc}
+.canvaswrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#000;margin-top:10px}
+canvas{display:block;max-width:100%}
+.opline{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.opline .nm{font-family:var(--mono);font-size:13px;min-width:160px}
+.opline input{width:120px}
+.imgprev{max-width:100%;max-height:320px;border:1px solid var(--line);border-radius:12px;image-rendering:pixelated;background:#000}
+.browser{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:rgba(18,20,34,.8);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.btool{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap;background:rgba(255,255,255,.04)}
+.btool::before{content:"";width:46px;height:12px;flex:none;background:radial-gradient(circle at 6px 6px,#fb7185 5px,transparent 6px),radial-gradient(circle at 23px 6px,#fbbf24 5px,transparent 6px),radial-gradient(circle at 40px 6px,#34d399 5px,transparent 6px)}
+.btool input{flex:1;min-width:180px;font-family:var(--mono);font-size:13px;border-radius:99px;padding:6px 16px}
+.viewport{background:#fff;color:#000;min-height:260px;padding:16px 20px;font-family:'Times New Roman',serif;font-size:16px;line-height:1.4;overflow:auto}
+.viewport a{color:#0000ee}
+.viewport h1{font-size:2em;margin:.67em 0;letter-spacing:normal;font-weight:700;background:none;color:#000;-webkit-background-clip:border-box}
+.viewport input{background:#fff;color:#000;border:2px inset #767676;border-radius:2px;padding:2px 4px;width:auto;font:13.3px Arial,sans-serif;box-shadow:none}
+.viewport button{background:#efefef;color:#000;border:2px outset #767676;padding:1px 8px;font:13.3px Arial,sans-serif;cursor:pointer}
+.viewport table{width:auto;border-collapse:collapse}
+.viewport td,.viewport th{border:1px solid #000;padding:1px;font:inherit;text-transform:none;letter-spacing:0;color:#000;background:#fff}
+.srcview{background:#0b0d18;color:#d6deeb;font-family:var(--mono);font-size:13px;padding:14px;margin:0;white-space:pre-wrap;word-break:break-all;min-height:260px}
+.devtools{border-top:1px solid var(--line);padding:12px 14px;background:rgba(0,0,0,.35)}
+.devtools table td input{width:100%}
+.pill{display:inline-block;border-radius:99px;padding:0 8px;font-family:var(--mono);font-size:12px}
+.s2{background:rgba(52,211,153,.16);color:var(--ok)}.s4{background:rgba(251,113,133,.16);color:var(--bad)}
+.foot{margin-top:30px;color:var(--mute);font-size:13px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.switch{display:flex;gap:6px;align-items:center;cursor:pointer;font-size:13px;color:var(--mute)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:99px}::-webkit-scrollbar-track{background:transparent}
+@media (max-width:700px){.me{margin-left:0}.brand small{display:none}.hero{grid-template-columns:1fr;padding:22px}.ring{display:none}.hero h1{font-size:27px}.tabs{width:100%;overflow-x:auto;flex-wrap:nowrap}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.termwin{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0a0c14;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.ttitle{display:flex;align-items:center;gap:7px;padding:10px 14px;background:rgba(255,255,255,.05);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+.ttitle i{width:11px;height:11px;border-radius:50%;background:#fb7185}.ttitle i:nth-child(2){background:#fbbf24}.ttitle i:nth-child(3){background:#34d399}
+.ttitle span{flex:1;text-align:center;font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ttitle .btn[hidden]{display:none}
+.ttitle .danger{border-color:rgba(251,113,133,.5);color:#fda4af}.ttitle .danger:hover{background:rgba(251,113,133,.15)}
+.launch{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.launch .note{flex:1;min-width:200px;margin:0}
+.tbody{height:min(66vh,620px);overflow:auto;padding:14px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.5;color:#d6deeb;cursor:text}
+.tout{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font:inherit;display:inline}
+.tout:empty{display:none}
+.tline{display:flex;gap:0;align-items:baseline}
+.tline input{flex:1;background:none;border:0;border-radius:0;padding:0;font:inherit;color:#fff;box-shadow:none;caret-color:#22d3ee}
+.tline input:focus{box-shadow:none;outline:none}
+.tp{color:#34d399;font-weight:600;white-space:pre}
+.tout .b{font-weight:700;color:#fff}.tout .c1{color:#fb7185}.tout .c2{color:#34d399}.tout .c3{color:#fbbf24}.tout .c4{color:#60a5fa}.tout .c5{color:#e879f9}.tout .c6{color:#22d3ee}
+.termimg{display:block;max-width:100%;max-height:340px;margin:6px 0;border:1px solid var(--line);border-radius:8px;background:#000;image-rendering:pixelated}
+.tout{display:block}
+</style>
+</head>
+<body>
+<noscript>Cette plateforme a besoin de JavaScript.</noscript>
+<header class="topbar"><div class="wrap">
+  <div class="brand">SOS STATION ORBITALE<small>CTF d'entraînement</small></div>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-tab="defis">Défis</button>
+    <button role="tab" data-tab="scoreboard">Scoreboard</button>
+    <button role="tab" data-tab="terminal">Terminal</button>
+    <button role="tab" data-tab="navigateur">Navigateur</button>
+    <button role="tab" data-tab="outils">Boîte à outils</button>
+    <button role="tab" data-tab="regles">Règles</button>
+  </nav>
+  <div class="me"><span id="teamname"></span><span class="score" id="myscore"></span></div>
+</div></header>
+
+<main class="wrap">
+  <section class="view" id="v-defis">
+    <div class="hero"><div>
+      <h1>SOS Station Orbitale</h1>
+      <p class="lead">La station est endommagée. Chaque épreuve est une panne ou une énigme : récupère les données, déchiffre-les et soumets le flag. Les pièces jointes s'ouvrent dans la boîte à outils ; les défis web se jouent dans le navigateur de la station.</p>
+      <div class="stats"><div class="stat">Points<b id="hPts">0</b></div><div class="stat">Défis<b id="hCnt">0</b></div><div class="stat">Reste<b id="hLeft">0</b></div></div>
+    </div>
+    <div class="ring"><svg width="112" height="112" viewBox="0 0 112 112"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><circle cx="56" cy="56" r="48" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="9"/><circle id="ringArc" cx="56" cy="56" r="48" fill="none" stroke="url(#rg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6" style="transition:stroke-dashoffset .6s ease"/></svg><div class="tx"><span id="ringPct">0%</span><small>validé</small></div></div></div>
+    <div class="bar"><div class="chips" id="filters"></div><span class="note" id="progress"></span></div>
+    <div id="grid"></div>
+  </section>
+
+  <section class="view" id="v-scoreboard">
+    <h1>Scoreboard</h1>
+    <p class="lead">Classement des équipes. Les autres équipes sont fictives, pour l'ambiance : seule ta ligne bouge.</p>
+    <div class="tw"><table><thead><tr><th>#</th><th>Équipe</th><th>Défis</th><th>Points</th></tr></thead><tbody id="sbody"></tbody></table></div>
+    <h2 style="margin:26px 0 10px;font-size:18px">Tes résolutions</h2>
+    <div class="tw"><table><thead><tr><th>Défi</th><th>Catégorie</th><th>Points</th><th>Heure</th></tr></thead><tbody id="mysolves"></tbody></table></div>
+    <div class="foot"><button class="btn small" id="reset">Réinitialiser ma progression</button><span class="note" id="resetnote"></span></div>
+  </section>
+
+  <section class="view" id="v-terminal">
+    <h1>Terminal</h1>
+    <p class="lead">Un terminal Linux simulé, déjà posé sur le module : tes pièces jointes sont dans <code>~/missions</code>. Pas de VM, pas de WSL : tape <code>help</code> pour les commandes.</p>
+    <div class="termwin" id="term">
+      <div class="ttitle"><i></i><i></i><i></i><span id="tmod">cadet@station — aucun module lancé</span><button class="btn small" data-termmission type="button" hidden>Énoncé</button><button class="btn small danger" data-termquit type="button" hidden>Quitter le module</button><button class="btn small" data-termreset type="button">Réinitialiser</button></div>
+      <div class="tbody"><pre class="tout"></pre><div class="tline"><span class="tprompt tp"></span><input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Ligne de commande"></div></div>
+    </div>
+    <p class="note">Simulation : les commandes imitent les vraies (mêmes options principales, mêmes messages) mais restent simplifiées. Les modifications de fichiers ne sont pas conservées au rechargement.</p>
+    <div class="box" id="realbox" style="margin-top:14px">
+      <strong>Besoin d’un vrai Linux ?</strong>
+      <p class="note">Ce terminal est simulé. Pour les vrais outils (<code>exiftool</code>, <code>binwalk</code>, <code>steghide</code>, <code>tshark</code>…), connecte-toi à un poste Linux réel : celui de ton animateur (adresse donnée en séance), ou le tien en local avec Docker (<code>poste-joueur/lancer.sh</code>). Les mêmes fichiers y sont dans <code>~/missions</code>.</p>
+      <div class="row"><label for="sshhost">Adresse</label><input type="text" id="sshhost" class="grow" placeholder="ex. 192.168.50.10" spellcheck="false" autocomplete="off"><label for="sshport">Port</label><input type="number" id="sshport" value="2222" min="1" max="65535" style="max-width:100px"><label for="sshuser">Compte</label><input type="text" id="sshuser" value="equipe01" spellcheck="false" autocomplete="off" style="max-width:150px"></div>
+      <div class="row"><code id="sshcmd" class="grow" style="user-select:all">ssh equipe01@&lt;adresse&gt; -p 2222</code><button class="btn small" id="sshcopy" type="button">Copier la commande</button></div>
+      <p class="note">Windows : colle la commande dans PowerShell ou un terminal WSL. Le mot de passe te sera donné par l’animateur.</p>
+    </div>
+  </section>
+  <section class="view" id="v-navigateur">
+    <h1>Navigateur de la station</h1>
+    <p class="lead">Un navigateur simulé, avec le code source et des DevTools (cookies, réseau). Les cibles sont <code>http://station.local:8080</code> et <code>http://registre.station.local:8090</code>. Rien ne sort de cette page.</p>
+    <div class="browser">
+      <div class="btool">
+        <button class="btn small" id="bBack" title="Retour">←</button>
+        <button class="btn small" id="bReload" title="Recharger">⟳</button>
+        <input type="text" id="bUrl" value="http://station.local:8080/" aria-label="Adresse" spellcheck="false">
+        <button class="btn small" id="bGo">Aller</button>
+        <button class="btn small" id="bSrc">Afficher la source</button>
+        <button class="btn small" id="bDev">DevTools</button>
+      </div>
+      <div id="bView" class="viewport"></div>
+      <div id="bDevtools" class="devtools" hidden>
+        <div class="subtabs" id="devTabs" style="margin-top:0">
+          <button data-dt="cookies" aria-selected="true">Application → Cookies</button>
+          <button data-dt="network" aria-selected="false">Network</button>
+        </div>
+        <div id="dt-cookies"></div>
+        <div id="dt-network" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-outils">
+    <h1>Boîte à outils</h1>
+    <p class="lead">Les outils de la trousse, version navigateur : tu travailles sur les pièces jointes sans rien installer. Ce sont des simulations simplifiées : entraîne-toi ensuite avec les vrais outils.</p>
+    <div class="box">
+      <div class="row">
+        <label for="tf">Fichier</label>
+        <select id="tf" class="grow"></select>
+        <label class="btn small" for="upl" style="cursor:pointer">Importer…</label>
+        <input type="file" id="upl" hidden>
+        <button class="btn small" id="dlf">Télécharger</button>
+      </div>
+      <div class="note" id="finfo"></div>
+    </div>
+    <div class="subtabs" id="toolTabs"></div>
+    <div id="toolPanels"></div>
+  </section>
+
+  <section class="view" id="v-regles">
+    <h1>Règles</h1>
+    <div class="box" style="max-width:760px">
+      <ol>
+        <li>On n'attaque que les cibles du CTF. Jamais de vrais sites, jamais de vraies personnes : tout est fictif et local.</li>
+        <li>Pas de déni de service ni de force brute massive sur les cibles web : le but est de comprendre.</li>
+        <li>L'entraide est la bienvenue dans l'équipe. Pas de partage de flags entre équipes.</li>
+        <li>Un flag se soumet tel quel : <code>FLAG{texte_ici}</code>, accolades comprises.</li>
+        <li>Certains flags sont « à compléter » : l'information trouvée, en minuscules, mots séparés par <code>_</code> (exemple de format : <code>module_de_secours</code>).</li>
+      </ol>
+      <p class="note">Barème : 25 points pour les trois premiers (sanity checks), de 50 à 100 pour les autres. Les indices sont gratuits dans cet entraînement.</p>
+    </div>
+    <div class="foot">
+      <label class="switch"><input type="checkbox" id="orga"> Mode organisateur (affiche les solutions)</label>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
+<script type="application/json" id="sosdata">__DATA__</script>
+<script>
+{ const g = document.getElementById('gfont'); if (g) g.media = 'all'; }
+const D = JSON.parse(document.getElementById('sosdata').textContent);
+
+/* ---------- utilitaires ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const b64d = s => { if (Uint8Array.fromBase64) { try { return Uint8Array.fromBase64(s); } catch (e) {} } const r = atob(s), n = r.length, u = new Uint8Array(n); for (let i = 0; i < n; i++) u[i] = r.charCodeAt(i); return u; };
+const bstr = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return s; };
+const sbytes = s => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255; return u; };
+const concat = (...a) => { const n = a.reduce((x, y) => x + y.length, 0), u = new Uint8Array(n); let o = 0; for (const p of a) { u.set(p, o); o += p.length; } return u; };
+const utf8 = u8 => new TextDecoder('utf-8').decode(u8);
+const hex2 = n => n.toString(16).padStart(2, '0');
+const fmtSize = n => n < 1024 ? n + ' o' : n < 1048576 ? (n / 1024).toFixed(1) + ' Ko' : (n / 1048576).toFixed(2) + ' Mo';
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+
+function sha256hex(str) {
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const m = new TextEncoder().encode(str), l = m.length, n = ((l + 9 + 63) >> 6) << 6, p = new Uint8Array(n);
+  p.set(m); p[l] = 0x80;
+  const dv = new DataView(p.buffer); dv.setUint32(n - 4, (l * 8) >>> 0); dv.setUint32(n - 8, Math.floor(l * 8 / 4294967296));
+  let h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const w = new Uint32Array(64), rr = (x, k) => (x >>> k) | (x << (32 - k));
+  for (let o = 0; o < n; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) { const s0 = rr(w[i-15],7) ^ rr(w[i-15],18) ^ (w[i-15] >>> 3), s1 = rr(w[i-2],17) ^ rr(w[i-2],19) ^ (w[i-2] >>> 10); w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0; }
+    let [a,b,c,d,e,f,g,hh] = h;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rr(e,6) ^ rr(e,11) ^ rr(e,25), ch = (e & f) ^ (~e & g), t1 = (hh + S1 + ch + K[i] + w[i]) >>> 0;
+      const S0 = rr(a,2) ^ rr(a,13) ^ rr(a,22), mj = (a & b) ^ (a & c) ^ (b & c), t2 = (S0 + mj) >>> 0;
+      hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    h = h.map((v, i) => (v + [a,b,c,d,e,f,g,hh][i]) >>> 0);
+  }
+  return h.map(v => v.toString(16).padStart(8, '0')).join('');
+}
+
+/* ---------- fabrication des fichiers (zip, tar, gzip construits dans la page) ---------- */
+function crc32(u8) { let crc = -1; for (let i = 0; i < u8.length; i++) { crc ^= u8[i]; for (let k = 0; k < 8; k++) crc = (crc >>> 1) ^ (0xEDB88320 & -(crc & 1)); } return (crc ^ -1) >>> 0; }
+function buildZip(entries) {
+  const loc = [], cen = []; let off = 0;
+  const date = ((2041 - 1980) << 9) | (3 << 5) | 12, time = (2 << 11) | (14 << 5) | 3;
+  for (const e of entries) {
+    const nm = sbytes(e.name), crc = crc32(e.data);
+    const lh = new Uint8Array(30 + nm.length), v = new DataView(lh.buffer);
+    v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0, true); v.setUint16(8, 0, true);
+    v.setUint16(10, time, true); v.setUint16(12, date, true); v.setUint32(14, crc, true);
+    v.setUint32(18, e.data.length, true); v.setUint32(22, e.data.length, true); v.setUint16(26, nm.length, true); v.setUint16(28, 0, true);
+    lh.set(nm, 30); loc.push(lh, e.data);
+    const ch = new Uint8Array(46 + nm.length), c = new DataView(ch.buffer);
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0, true); c.setUint16(10, 0, true);
+    c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true);
+    c.setUint32(20, e.data.length, true); c.setUint32(24, e.data.length, true); c.setUint16(28, nm.length, true);
+    c.setUint32(42, off, true); ch.set(nm, 46); cen.push(ch);
+    off += lh.length + e.data.length;
+  }
+  const cd = concat(...cen), end = new Uint8Array(22), ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, cd.length, true); ev.setUint32(16, off, true);
+  return concat(...loc, cd, end);
+}
+function tarHeader(name, size, type) {
+  const h = new Uint8Array(512), put = (o, s) => { for (let i = 0; i < s.length; i++) h[o + i] = s.charCodeAt(i) & 255; };
+  const oct = (n, len) => n.toString(8).padStart(len - 1, '0') + '\0';
+  put(0, name); put(100, oct(type === '5' ? 0o755 : 0o644, 8)); put(108, oct(0, 8)); put(116, oct(0, 8));
+  put(124, oct(size, 12)); put(136, oct(2269000000, 12)); put(148, '        '); put(156, type);
+  put(257, 'ustar\0'); put(263, '00'); put(265, 'root'); put(297, 'root');
+  let sum = 0; for (let i = 0; i < 512; i++) sum += h[i];
+  put(148, sum.toString(8).padStart(6, '0') + '\0 ');
+  return h;
+}
+function buildTar(entries) {
+  const parts = [];
+  for (const e of entries) {
+    if (e.d) { parts.push(tarHeader(e.p, 0, '5')); continue; }
+    let data = e.b ? b64d(e.b) : sbytes(PDF_TEXT);
+    parts.push(tarHeader(e.p, data.length, '0'), data);
+    const pad = (512 - (data.length % 512)) % 512; if (pad) parts.push(new Uint8Array(pad));
+  }
+  parts.push(new Uint8Array(1024));
+  return concat(...parts);
+}
+const PDF_TEXT = '%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n';
+async function pipeBytes(u8, stream) {
+  const w = stream.writable.getWriter(); w.write(u8); w.close();
+  return new Uint8Array(await new Response(stream.readable).arrayBuffer());
+}
+const gzip = u8 => pipeBytes(u8, new CompressionStream('gzip'));
+const gunzip = u8 => pipeBytes(u8, new DecompressionStream('gzip'));
+const inflateRaw = u8 => pipeBytes(u8, new DecompressionStream('deflate-raw'));
+
+/* ---------- fichiers de la plateforme ---------- */
+const F = {};          // nom -> Uint8Array (pièces jointes des défis)
+const VFS = [];        // fichiers visibles dans la boîte à outils {name, bytes, origin}
+const b64len = b => b.length * 3 / 4 - (b.endsWith('==') ? 2 : b.endsWith('=') ? 1 : 0);
+const fsize = n => (D.files[n] ? b64len(D.files[n]) : F[n].length);
+function lazyF(n, f) { let v; Object.defineProperty(F, n, { enumerable: true, configurable: true, get() { return v || (v = f()); }, set(x) { v = x; } }); }
+async function initFiles() {
+  for (const [n, b] of Object.entries(D.files)) lazyF(n, () => b64d(b));
+  lazyF('image_soute.jpg', () => concat(b64d(D.parts.image_soute_base), buildZip([{ name: 'secret.txt', data: b64d(D.parts.secret_txt) }])));
+  lazyF('boite_noire.jpg', () => concat(b64d(D.parts.boite_noire_base), buildZip([{ name: 'journal.db', data: b64d(D.parts.journal_db) }])));
+  F['ordinateur_de_bord.tar.gz'] = await gzip(buildTar(D.tar));
+  for (const c of D.challenges) for (const n of c.files) VFS.push({ name: n, get bytes() { return F[n]; }, origin: 'Défi ' + c.id + ' · ' + c.name, get size() { return fsize(n); } });
+}
+
+/* ---------- état et persistance ---------- */
+const FAKE_TEAMS = [['Les Cosmonautes', 725, 11], ['Rocket Rangers', 550, 8], ['Orbite Basse', 400, 6], ['Station Keepers', 275, 5], ['Débutants Anonymes', 100, 2]];
+let S = Object.assign({ team: null, solved: {}, hints: {}, orga: false }, store.get('sos-ctf-v1') || {});
+const save = () => store.set('sos-ctf-v1', S);
+const byId = id => D.challenges.find(c => c.id === id);
+const myScore = () => Object.keys(S.solved).reduce((n, id) => n + (byId(id) ? byId(id).value : 0), 0);
+const norm = (c, s) => c.ci ? s.trim().toLowerCase() : s.trim();
+const checkFlag = (c, s) => sha256hex('sos-station-orbitale/' + norm(c, s)) === c.hash;
+
+/* ---------- onglets ---------- */
+const TABS = ['defis', 'scoreboard', 'terminal', 'navigateur', 'outils', 'regles'];
+let tmReady = false;
+function ensureTM() { if (!tmReady) { tmReady = true; TM.init(); } }
+function showTab(t) {
+  if (!TABS.includes(t)) t = 'defis';
+  if (t === 'terminal') ensureTM();
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + t));
+  $$('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  if (t === 'scoreboard') renderScoreboard();
+  if (t === 'terminal') setTimeout(() => { try { TM.focus(); } catch (e) {} }, 30);
+  try { if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); } catch (e) {}
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-termreset]')) TM.resetFS();
+  else if (e.target.closest('[data-termquit]')) TM.quit();
+  else if (e.target.closest('[data-termmission]')) TM.mission();
+});
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab); });
+window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+
+/* ---------- défis ---------- */
+let filter = 'all';
+const CAT_ORDER = ['Divers', 'Crypto', 'Forensics', 'Stégano', 'Réseau', 'OSINT', 'Web'];
+function renderHeader() {
+  $('#teamname').textContent = S.team ? '◆ ' + S.team : '';
+  $('#myscore').textContent = myScore() + ' pts';
+}
+const CAT_COL = ['#a78bfa','#22d3ee','#f472b6','#fbbf24','#34d399','#60a5fa','#fb923c','#c084fc','#2dd4bf'];
+const catColor = c => CAT_COL[[...new Set(D.challenges.map(x => x.category))].sort().indexOf(c) % CAT_COL.length];
+function renderChallenges() {
+  renderHeader();
+  const total = D.challenges.length, done = Object.keys(S.solved).length;
+  $('#progress').textContent = done + ' / ' + total + ' résolus';
+  $('#hPts').textContent = myScore(); $('#hCnt').textContent = done + '/' + total; $('#hLeft').textContent = D.challenges.filter(c => !S.solved[c.id]).reduce((n, c) => n + c.value, 0) + ' pts';
+  $('#ringPct').textContent = Math.round(100 * done / total) + '%'; $('#ringArc').style.strokeDashoffset = (301.6 * (1 - done / total)).toFixed(1);
+  $('#filters').innerHTML = [['all', 'Tous'], ['todo', 'Non résolus'], ['done', 'Résolus']]
+    .map(([k, l]) => `<button aria-pressed="${filter === k}" data-f="${k}">${l}</button>`).join('');
+  const cats = [...new Set(D.challenges.map(c => c.category))].sort((a, b) => CAT_ORDER.indexOf(a) - CAT_ORDER.indexOf(b));
+  $('#grid').innerHTML = cats.map(cat => {
+    const items = D.challenges.filter(c => c.category === cat && (filter === 'all' || (filter === 'done') === !!S.solved[c.id]));
+    if (!items.length) return '';
+    return `<div class="cat" style="--c:${catColor(cat)}">${esc(cat)}</div><div class="grid">` + items.map(c => {
+      const ok = !!S.solved[c.id];
+      return `<button class="card ${ok ? 'solved' : ''}" data-id="${c.id}" style="--c:${catColor(c.category)}"><span class="t">${ok ? '✓ ' : ''}${esc(c.name)}</span>
+        <span class="m"><span class="tag ${c.difficulty === 'Very Easy' ? 've' : ''}">${esc(c.difficulty)}</span><span class="pts">${c.value}</span></span></button>`;
+    }).join('') + '</div>';
+  }).join('');
+}
+$('#filters').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { filter = b.dataset.f; renderChallenges(); } });
+$('#grid').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) openChallenge(b.dataset.id); });
+
+function md(s) {
+  let t = esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  t = t.replace(/http:\/\/(?:registre\.)?station\.local(?::\d+)?[^\s<]*/g, u => `<a href="#" data-open="${u}">${u}</a>`);
+  return '<p>' + t.replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>') + '</p>';
+}
+function openOv(html) { $('#modal').innerHTML = html; $('#ov').classList.add('on'); }
+function closeOv() { $('#ov').classList.remove('on'); }
+$('#ov').addEventListener('click', e => { if (e.target.id === 'ov' || e.target.closest('[data-close]')) closeOv(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOv(); });
+
+function openChallenge(id) {
+  const c = byId(id), ok = !!S.solved[id], ntry = 0;
+  const files = c.files.length ? c.files.map(n => `<div class="file"><span class="n">${esc(n)} <span class="note">· ${fmtSize(fsize(n))}</span></span>
+      <button class="btn small" data-tool="${esc(n)}">Ouvrir dans la boîte à outils</button><button class="btn small" data-dl="${esc(n)}">Télécharger</button></div>`).join('')
+    : '<p class="note">Pas de pièce jointe : ce défi se joue sur la cible (navigateur de la station).</p>';
+  openOv(`<h2><span>${esc(c.name)}</span><button class="btn small" data-close aria-label="Fermer">✕</button></h2>
+    <div class="sub"><span>${esc(c.category)}</span><span>${esc(c.difficulty)}</span><span class="pts">${c.value} pts</span>${ok ? '<span style="color:var(--ok)">✓ résolu</span>' : ''}</div>
+    ${md(c.description)}
+    <div class="sec"><h3>Module</h3><div class="launch"><button class="btn primary" data-launch="${id}">▶ Lancer le module dans le terminal</button><p class="note">Le terminal s'ouvre dans le bon dossier avec l'énoncé : aucun fichier à télécharger.</p></div></div>
+    <div class="sec"><h3>Pièces jointes <span class="note" style="text-transform:none;letter-spacing:0">(facultatif)</span></h3>${files}<div style="margin-top:8px"><button class="btn small" data-dlall="1">Tout télécharger (.zip)</button></div>
+      ${c.files.length ? '<p class="note">Si le téléchargement est refusé, utilise « Ouvrir dans la boîte à outils » ou l’onglet Terminal : tu peux aussi tout faire dans la page (Terminal ou Boîte à outils).</p>' : ''}</div>
+    <div class="sec"><h3>Indice</h3>${S.hints[id] ? `<div class="hint">${md(c.hint)}</div>` : `<button class="btn small" data-hint="${id}">Afficher l'indice</button>`}</div>
+    <div class="sec"><h3>Flag</h3><form class="flagrow" id="ff"><input type="text" id="fin" placeholder="FLAG{...}" autocomplete="off" spellcheck="false" aria-label="Flag"><button class="btn primary">Soumettre</button></form>
+      <div class="fb" id="fb" role="status"></div></div>
+    ${S.orga ? `<div class="sec orga"><h3>Solution (mode organisateur)</h3><ol>${c.solution.map(x => '<li>' + md(x).replace(/^<p>|<\/p>$/g, '') + '</li>').join('')}</ol><p style="margin-top:8px">Flag : <code>${esc(unx(c.fx))}</code></p></div>` : ''}`);
+  $('#ff').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('#fin').value, fb = $('#fb');
+    if (!v.trim()) return;
+    if (checkFlag(c, v)) {
+      if (!S.solved[id]) { S.solved[id] = Date.now(); save(); }
+      fb.className = 'fb ok'; fb.textContent = 'Correct ! +' + c.value + ' points';
+      renderChallenges();
+    } else { fb.className = 'fb bad'; fb.textContent = 'Incorrect. Vérifie le format et réessaie.'; }
+  });
+  setTimeout(() => $('#fin') && $('#fin').focus(), 30);
+}
+$('#modal').addEventListener('click', e => {
+  const h = e.target.closest('[data-hint]'); if (h) { S.hints[h.dataset.hint] = 1; save(); openChallenge(h.dataset.hint); return; }
+  const t = e.target.closest('[data-tool]'); if (t) { closeOv(); useInTools(t.dataset.tool); showTab('outils'); return; }
+  if (e.target.closest('[data-dlall]')) { downloadAll(); return; }
+  const d = e.target.closest('[data-dl]'); if (d) { download(d.dataset.dl, F[d.dataset.dl]); return; }
+  const L = e.target.closest('[data-launch]'); if (L) { closeOv(); TM.launch(L.dataset.launch); return; }
+  const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); closeOv(); showTab('navigateur'); B.go(o.dataset.open); }
+});
+const DL_OK = /\.(gif|png|jpe?g|webp|mp4|webm|mov|txt|json|md|docx|pptx|epub|csv|ttf|html|svg|pdf|xlsx|zip)$/i;
+let DLCAP;   // undefined = pas encore résolu ; null = indisponible (fichier local)
+async function dlCap() { if (DLCAP !== undefined) return DLCAP; try { DLCAP = (window.claude && await window.claude.use('downloads')) || null; } catch (e) { DLCAP = null; } return DLCAP; }
+function dlLocal(name, bytes) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes])); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+function toast(msg) { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.style.cssText = 'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#101820;border:1px solid #2a3a4a;color:#cfe;padding:10px 14px;border-radius:8px;font:13px IBM Plex Sans,sans-serif;z-index:99;max-width:90vw'; document.body.appendChild(t); } t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 6000); }
+async function download(name, bytes) {
+  const cap = await dlCap();
+  if (!cap) { try { dlLocal(name, bytes); } catch (e) {} return; }
+  let fn = name, data = bytes;
+  if (!DL_OK.test(name)) { fn = name + '.zip'; data = buildZip([{ name, data: bytes }]); toast('« ' + name + ' » est livré dans un .zip (le viewer n\'accepte pas cette extension) : dézippe-le pour obtenir le fichier d\'origine.'); }
+  try { await cap.save({ filename: fn, data }); }
+  catch (e) { const c = e && (e.code || e.message) || 'erreur'; toast(/declin/i.test(c) ? 'Téléchargement refusé.' : 'Téléchargement impossible (' + c + '). Ouvre le fichier .html en local pour télécharger.'); }
+}
+function downloadAll() { const ent = Object.keys(F).sort().map(n => ({ name: n, data: F[n] })); return download('pieces-jointes-sos-station.zip', buildZip(ent)); }
+
+/* Le viewer sandboxé bloque l'envoi de formulaires : on déclenche nous-mêmes l'événement « submit » (clic sur le bouton ou Entrée). */
+const fireSubmit = f => f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !b.form || (b.type && b.type !== 'submit')) return; e.preventDefault(); fireSubmit(b.form); }, true);
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; const t = e.target; if (t.tagName !== 'INPUT' || !t.form || /^(button|submit|checkbox|radio|file)$/.test(t.type)) return; e.preventDefault(); fireSubmit(t.form); }, true);
+
+/* ---------- scoreboard ---------- */
+function renderScoreboard() {
+  const me = ['__me', myScore(), Object.keys(S.solved).length];
+  const rows = FAKE_TEAMS.map(t => ({ n: t[0], s: t[1], c: t[2], me: false })).concat([{ n: S.team || 'Mon équipe', s: me[1], c: me[2], me: true }])
+    .sort((a, b) => b.s - a.s || (a.me ? 1 : -1));
+  $('#sbody').innerHTML = rows.map((r, i) => `<tr class="${r.me ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.n)}${r.me ? ' (toi)' : ''}</td><td>${r.c}</td><td class="pts">${r.s}</td></tr>`).join('');
+  const mine = Object.entries(S.solved).sort((a, b) => a[1] - b[1]);
+  $('#mysolves').innerHTML = mine.length ? mine.map(([id, t]) => { const c = byId(id); return `<tr><td>${esc(c.name)}</td><td>${esc(c.category)}</td><td>${c.value}</td><td>${new Date(t).toLocaleTimeString('fr-FR')}</td></tr>`; }).join('')
+    : '<tr><td colspan="4" class="note">Aucun défi résolu pour l\'instant.</td></tr>';
+}
+$('#reset').addEventListener('click', () => {
+  if ($('#reset').dataset.armed) { S = Object.assign(S, { solved: {}, hints: {} }); save(); $('#reset').dataset.armed = ''; $('#reset').textContent = 'Réinitialiser ma progression'; $('#resetnote').textContent = 'Progression effacée.'; renderChallenges(); renderScoreboard(); }
+  else { $('#reset').dataset.armed = '1'; $('#reset').textContent = 'Clique encore pour confirmer'; $('#resetnote').textContent = ''; }
+});
+$('#orga').addEventListener('change', e => { S.orga = e.target.checked; save(); });
+
+/* ---------- équipe ---------- */
+function askTeam() {
+  openOv(`<h2>Rejoindre la mission</h2><p class="note" style="margin:8px 0 14px">Choisis un nom d'équipe pour apparaître au scoreboard.</p>
+    <form id="tf2" class="flagrow"><input type="text" id="tn" value="Mon équipe" maxlength="30" aria-label="Nom d'équipe"><button class="btn primary">Embarquer</button></form>`);
+  $('#tf2').addEventListener('submit', e => { e.preventDefault(); S.team = ($('#tn').value || 'Mon équipe').trim().slice(0, 30); save(); closeOv(); renderChallenges(); });
+  setTimeout(() => { const i = $('#tn'); if (i) i.select(); }, 30);
+}
+
+/* =====================================================================
+   NAVIGATEUR SIMULÉ : cible web de la station + registre
+   ===================================================================== */
+const unx = s => bstr(Uint8Array.from(atob(s), (c, i) => c.charCodeAt(0) ^ 'sos-station'.charCodeAt(i % 11)));   // flags masqués dans la page (pas en clair)
+const FLAG = { panel: unx(D.x.panel), sqli: unx(D.x.sqli), idor: unx(D.x.idor) };
+const ARCH = { 1: 'Rapport de routine', 2: 'Rapport de routine', 7: FLAG.idor };
+
+/* mini évaluateur SQL pour : SELECT user FROM techniciens WHERE user='%s' AND pwd='%s' (injection possible) */
+function sqlWhere(user, pwd) {
+  const src = "user='" + user + "' AND pwd='" + pwd + "'";
+  const row = { user: 'cmdt', pwd: 'x7#rare!code' };
+  const toks = []; let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (c === '-' && src[i + 1] === '-') break;
+    if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); if (e < 0) break; i = e + 2; continue; }
+    if (c === "'") {
+      let j = i + 1, s = '';
+      for (;;) {
+        if (j >= src.length) throw new Error('unrecognized token: "' + src.slice(i) + '"');
+        if (src[j] === "'") { if (src[j + 1] === "'") { s += "'"; j += 2; continue; } break; }
+        s += src[j++];
+      }
+      toks.push({ t: 'str', v: s }); i = j + 1; continue;
+    }
+    if (/[0-9]/.test(c)) { let j = i; while (j < src.length && /[0-9.]/.test(src[j])) j++; toks.push({ t: 'num', v: parseFloat(src.slice(i, j)) }); i = j; continue; }
+    if (/[A-Za-z_]/.test(c)) { let j = i; while (j < src.length && /[A-Za-z0-9_]/.test(src[j])) j++; const w = src.slice(i, j); toks.push({ t: 'id', v: w, u: w.toUpperCase() }); i = j; continue; }
+    const two = src.slice(i, i + 2);
+    if (['<>', '!=', '==', '<=', '>=', '||'].includes(two)) { toks.push({ t: 'op', v: two }); i += 2; continue; }
+    if ('=<>()'.includes(c)) { toks.push({ t: 'op', v: c }); i++; continue; }
+    throw new Error('unrecognized token: "' + c + '"');
+  }
+  let p = 0; const peek = () => toks[p], nxt = () => toks[p++];
+  const syntax = () => { const t = peek(); throw new Error(t ? 'near "' + (t.v) + '": syntax error' : 'incomplete input'); };
+  const truthy = v => v === null ? false : typeof v === 'number' ? v !== 0 : (parseFloat(v) || 0) !== 0;
+  function primary() {
+    const t = nxt(); if (!t) syntax();
+    if (t.t === 'str') return { v: t.v, col: false };
+    if (t.t === 'num') return { v: t.v, col: false };
+    if (t.t === 'op' && t.v === '(') { const v = orE(); const c = nxt(); if (!c || c.v !== ')') { p--; syntax(); } return { v, col: false }; }
+    if (t.t === 'id') {
+      if (t.u === 'NULL') return { v: null, col: false };
+      if (t.u === 'NOT') { const x = primary(); return { v: truthy(x.v) ? 0 : 1, col: false }; }
+      if (t.v in row) return { v: row[t.v], col: true };
+      if (t.u === 'TRUE') return { v: 1, col: false };
+      if (t.u === 'FALSE') return { v: 0, col: false };
+      throw new Error('no such column: ' + t.v);
+    }
+    p--; syntax();
+  }
+  function cmp() {
+    let l = primary();
+    const t = peek();
+    if (t && t.t === 'op' && ['=', '==', '!=', '<>', '<', '>', '<=', '>='].includes(t.v)) {
+      nxt(); const r = primary();
+      let a = l.v, b = r.v;
+      if (a === null || b === null) return { v: null, col: false };
+      if (l.col && typeof b === 'number') b = String(b);
+      if (r.col && typeof a === 'number') a = String(a);
+      let res;
+      if (typeof a !== typeof b) res = (t.v === '!=' || t.v === '<>') ? true : (t.v === '<' ? typeof a === 'number' : t.v === '>' ? typeof a === 'string' : false);
+      else res = { '=': a === b, '==': a === b, '!=': a !== b, '<>': a !== b, '<': a < b, '>': a > b, '<=': a <= b, '>=': a >= b }[t.v];
+      return { v: res ? 1 : 0, col: false };
+    }
+    if (t && t.t === 'id' && t.u === 'LIKE') { nxt(); const r = primary(); const re = new RegExp('^' + String(r.v).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.') + '$', 'i'); return { v: re.test(String(l.v)) ? 1 : 0, col: false }; }
+    return l;
+  }
+  function andE() { let l = cmp().v; while (peek() && peek().t === 'id' && peek().u === 'AND') { nxt(); const r = cmp().v; l = (truthy(l) && truthy(r)) ? 1 : 0; } return l; }
+  function orE() { let l = andE(); while (peek() && peek().t === 'id' && peek().u === 'OR') { nxt(); const r = andE(); l = (truthy(l) || truthy(r)) ? 1 : 0; } return l; }
+  const v = orE();
+  if (p < toks.length) syntax();
+  return truthy(v);
+}
+
+const HOME = "<!-- Maintenance : acces technicien reserve. Voir /robots.txt -->\n<h1>Panneau de maintenance - Station orbitale</h1><p>Systemes nominaux.</p>\n<p><a href='/amarrage'>Console d'amarrage</a> | <a href='/archives?doc=1'>Archives</a></p>";
+const NF = '<!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1>\n<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\n';
+function stationRoute(u, method, form, ck) {
+  const path = u.pathname;
+  if (path === '/') return { status: 200, type: 'html', body: HOME };
+  if (path === '/robots.txt') return { status: 200, type: 'text', body: 'User-agent: *\nDisallow: /console-secours\n' };
+  if (path === '/console-secours') {
+    if (ck.acces === 'technicien') return { status: 200, type: 'html', body: '<h1>Console de secours</h1><p>' + FLAG.panel + '</p>' };
+    return { status: 403, type: 'html', body: "<h1>403</h1><p>Badge requis : cookie 'acces'.</p>" };
+  }
+  if (path === '/amarrage') {
+    if (method === 'GET') return { status: 200, type: 'html', body: "<h1>Console d'amarrage</h1><form method=post><input name=user placeholder=identifiant> <input name=pwd placeholder=code type=password> <button>Connexion</button></form>" };
+    const user = form.get('user') || '', pwd = form.get('pwd') || '';
+    try {
+      if (sqlWhere(user, pwd)) return { status: 200, type: 'html', body: '<h1>Amarrage autorise</h1><p>' + FLAG.sqli + '</p>' };
+      return { status: 200, type: 'html', body: '<p>Identifiants invalides.</p>' };
+    } catch (e) { return { status: 200, type: 'html', body: 'Erreur SQL : ' + esc(e.message) }; }
+  }
+  if (path === '/archives') {
+    const raw = u.searchParams.get('doc') ?? '1';
+    if (!/^[+-]?\d+$/.test(raw.trim())) return { status: 200, type: 'html', body: 'doc invalide' };
+    const n = parseInt(raw, 10);
+    return { status: 200, type: 'html', body: '<h1>Archive ' + n + '</h1><p>' + (ARCH[n] || '(vide)') + '</p>' };
+  }
+  return { status: 404, type: 'html', body: NF };
+}
+const REG_PAGE = '<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"><title>Registre orbital - archive publique</title></head>\n<body>\n<h1>Registre orbital - Station (archive publique)</h1>\n<p>Correspondance entre identifiants de modules et noms de code. Donnees fictives.</p>\n<table border=1>\n<tr><th>Module</th><th>Nom de code</th></tr>\n<tr><td>M-03</td><td>Helios Prime</td></tr>\n<tr><td>M-05</td><td>Vega Nord</td></tr>\n<tr><td>M-07</td><td>Balise Aurore</td></tr>\n<tr><td>M-11</td><td>Kepler Sud</td></tr>\n</table>\n</body></html>';
+function route(urlStr, method, form, cookies) {
+  let u; try { u = new URL(urlStr); } catch (e) { return { status: 0, type: 'html', body: "<h1>Adresse invalide</h1><p>Écris une adresse complète, par exemple <code>http://station.local:8080/</code>.</p>", host: '' }; }
+  if (u.protocol !== 'http:') return { status: 0, type: 'html', body: '<h1>Protocole non géré</h1><p>Les cibles du CTF répondent en http.</p>', host: u.host };
+  let r;
+  if (u.host === 'station.local:8080') r = stationRoute(u, method, form || new FormData(), cookies[u.host] || {});
+  else if (u.host === 'registre.station.local:8090') r = u.pathname === '/' || u.pathname === '/index.html' ? { status: 200, type: 'html', body: REG_PAGE } : { status: 404, type: 'html', body: '<html>\n<head><title>404 Not Found</title></head>\n<body>\n<center><h1>404 Not Found</h1></center>\n<hr><center>nginx</center>\n</body>\n</html>' };
+  else r = { status: 0, type: 'html', body: "<h1>Impossible de se connecter</h1><p>Le serveur <code>" + esc(u.host) + "</code> est introuvable. Cette plateforme ne simule que les cibles du CTF.</p>" };
+  r.host = u.host; r.url = u.href; return r;
+}
+const B = {
+  hist: [], idx: -1, cookies: {}, log: [], src: false, cur: null, devtab: 'cookies',
+  go(url, method = 'GET', form = null, push = true) {
+    const r = route(url, method, form, this.cookies);
+    this.log.push({ m: method, u: r.url || url, s: r.status });
+    if (push) { this.hist = this.hist.slice(0, this.idx + 1); this.hist.push(r.url || url); this.idx = this.hist.length - 1; }
+    this.cur = r; this.src = false; $('#bUrl').value = r.url || url; this.render();
+  },
+  render() {
+    const r = this.cur, v = $('#bView'); if (!r) return;
+    if (this.src) { v.className = ''; v.innerHTML = '<pre class="srcview">' + esc(r.body) + '</pre>'; }
+    else if (r.type === 'text') { v.className = 'viewport'; v.innerHTML = '<pre style="margin:0;font:13px monospace;white-space:pre-wrap">' + esc(r.body) + '</pre>'; }
+    else { v.className = 'viewport'; v.innerHTML = r.body; }
+    $('#bSrc').textContent = this.src ? 'Afficher la page' : 'Afficher la source';
+    this.renderDev();
+  },
+  renderDev() {
+    const host = this.cur && this.cur.host, jar = (this.cookies[host] = this.cookies[host] || {});
+    $('#dt-cookies').innerHTML = `<p class="note" style="margin:0 0 6px">Cookies de <code>${esc(host || '—')}</code></p><table><thead><tr><th>Nom</th><th>Valeur</th><th></th></tr></thead><tbody>` +
+      Object.entries(jar).map(([k, v]) => `<tr><td><code>${esc(k)}</code></td><td><input type="text" data-ck="${esc(k)}" value="${esc(v)}" aria-label="Valeur de ${esc(k)}"></td><td><button class="btn small" data-delck="${esc(k)}">Supprimer</button></td></tr>`).join('') +
+      `<tr><td><input type="text" id="ckN" placeholder="nom" aria-label="Nom du cookie"></td><td><input type="text" id="ckV" placeholder="valeur" aria-label="Valeur du cookie"></td><td><button class="btn small" id="ckAdd">Ajouter</button></td></tr></tbody></table><p class="note" style="margin:6px 0 0">Recharge la page (⟳) après une modification pour que le serveur voie le cookie.</p>`;
+    $('#dt-network').innerHTML = '<table><thead><tr><th>Méthode</th><th>URL</th><th>État</th></tr></thead><tbody>' +
+      this.log.slice(-30).reverse().map(l => `<tr><td>${l.m}</td><td><code>${esc(l.u)}</code></td><td><span class="pill ${l.s >= 400 || !l.s ? 's4' : 's2'}">${l.s || 'échec'}</span></td></tr>`).join('') + '</tbody></table>';
+  },
+};
+$('#bGo').addEventListener('click', () => B.go($('#bUrl').value.trim()));
+$('#bUrl').addEventListener('keydown', e => { if (e.key === 'Enter') B.go($('#bUrl').value.trim()); });
+$('#bReload').addEventListener('click', () => B.cur && B.go(B.cur.url || $('#bUrl').value, 'GET', null, false));
+$('#bBack').addEventListener('click', () => { if (B.idx > 0) { B.idx--; B.go(B.hist[B.idx], 'GET', null, false); } });
+$('#bSrc').addEventListener('click', () => { B.src = !B.src; B.render(); });
+$('#bDev').addEventListener('click', () => { const d = $('#bDevtools'); d.hidden = !d.hidden; });
+$('#devTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#devTabs button').forEach(x => x.setAttribute('aria-selected', x === b)); $('#dt-cookies').hidden = b.dataset.dt !== 'cookies'; $('#dt-network').hidden = b.dataset.dt !== 'network'; });
+$('#bDevtools').addEventListener('click', e => {
+  const host = B.cur && B.cur.host; if (!host) return;
+  if (e.target.id === 'ckAdd') { const n = $('#ckN').value.trim(); if (n) { B.cookies[host][n] = $('#ckV').value; B.renderDev(); } }
+  const d = e.target.closest('[data-delck]'); if (d) { delete B.cookies[host][d.dataset.delck]; B.renderDev(); }
+});
+$('#bDevtools').addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.ck; if (k !== undefined && B.cur) B.cookies[B.cur.host][k] = e.target.value; });
+$('#bView').addEventListener('click', e => {
+  const a = e.target.closest('a[href]'); if (!a || B.src) return;
+  e.preventDefault(); try { B.go(new URL(a.getAttribute('href'), B.cur.url).href); } catch (x) {}
+});
+$('#bView').addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target, fd = new FormData(f);
+  try { B.go(new URL(f.getAttribute('action') || '', B.cur.url).href, (f.method || 'get').toUpperCase(), fd); } catch (x) {}
+});
+
+/* =====================================================================
+   BOÎTE À OUTILS
+   ===================================================================== */
+function detectType(b) {
+  const s = (o, t) => bstr(b.subarray(o, o + t.length)) === t;
+  if (s(0, '\x89PNG')) { const dv = new DataView(b.buffer, b.byteOffset); return `PNG image data, ${dv.getUint32(16)} x ${dv.getUint32(20)}, 8-bit/color RGB, non-interlaced`; }
+  if (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) { const d = jpegDims(b); return 'JPEG image data, JFIF standard 1.01' + (d ? `, ${d[0]}x${d[1]}` : ''); }
+  if (s(0, 'PK\x03\x04')) return 'Zip archive data, at least v2.0 to extract';
+  if (b[0] === 0x1F && b[1] === 0x8B) return 'gzip compressed data';
+  if (s(0, 'SQLite format 3\0')) return 'SQLite 3.x database';
+  if (s(0, '%PDF-')) return 'PDF document, version ' + bstr(b.subarray(5, 8));
+  if (s(0, 'RIFF') && s(8, 'WAVE')) return 'RIFF (little-endian) data, WAVE audio, Microsoft PCM, 16 bit, mono 44100 Hz';
+  if (b[0] === 0xD4 && b[1] === 0xC3 && b[2] === 0xB2 && b[3] === 0xA1) return 'pcap capture file, microsecond ts (little-endian) - version 2.4 (Ethernet)';
+  if (s(257, 'ustar')) return 'POSIX tar archive';
+  const n = Math.min(b.length, 2000); let pr = 0;
+  for (let i = 0; i < n; i++) if ((b[i] >= 32 && b[i] < 127) || b[i] === 10 || b[i] === 13 || b[i] === 9) pr++;
+  return n && pr / n > 0.95 ? 'ASCII text' : 'data';
+}
+function jpegDims(b) {
+  let i = 2;
+  while (i < b.length - 9) { if (b[i] !== 0xFF) return null; const m = b[i + 1]; if (m === 0xC0 || m === 0xC2) return [(b[i + 7] << 8) | b[i + 8], (b[i + 5] << 8) | b[i + 6]]; if (m === 0xDA) return null; i += 2 + ((b[i + 2] << 8) | b[i + 3]); }
+  return null;
+}
+function exif(b, name) {
+  const lines = [['File Name', name], ['File Size', fmtSize(b.length)]];
+  if (b[0] === 0xFF && b[1] === 0xD8) {
+    lines.push(['File Type', 'JPEG'], ['MIME Type', 'image/jpeg']);
+    const d = jpegDims(b); if (d) lines.push(['Image Width', d[0]], ['Image Height', d[1]]);
+    let i = 2;
+    while (i < b.length - 4 && b[i] === 0xFF) {
+      const m = b[i + 1], len = (b[i + 2] << 8) | b[i + 3];
+      if (m === 0xDA) break;
+      if (m === 0xFE) lines.push(['Comment', utf8(b.subarray(i + 4, i + 2 + len))]);
+      if (m === 0xE1 && bstr(b.subarray(i + 4, i + 8)) === 'Exif') {
+        const t = i + 10, le = b[t] === 0x49, dv = new DataView(b.buffer, b.byteOffset + t), g16 = o => dv.getUint16(o, le), g32 = o => dv.getUint32(o, le);
+        const ifd = g32(4), cnt = g16(ifd), names = { 0x010E: 'Image Description', 0x013B: 'Artist', 0x0131: 'Software' };
+        for (let k = 0; k < cnt; k++) {
+          const e = ifd + 2 + k * 12, tag = g16(e), type = g16(e + 2), n = g32(e + 4);
+          if (names[tag] && type === 2) { const off = n > 4 ? g32(e + 8) : e + 8; lines.push([names[tag], utf8(b.subarray(t + off, t + off + n - 1))]); }
+        }
+      }
+      i += 2 + len;
+    }
+  } else if (bstr(b.subarray(1, 4)) === 'PNG') { const dv = new DataView(b.buffer, b.byteOffset); lines.push(['File Type', 'PNG'], ['MIME Type', 'image/png'], ['Image Width', dv.getUint32(16)], ['Image Height', dv.getUint32(20)]); }
+  else lines.push(['File Type', 'Inconnu'], ['Info', 'Pas de métadonnées image standard dans ce fichier.']);
+  return lines.map(([k, v]) => k.padEnd(20) + ': ' + v).join('\n');
+}
+function binwalkScan(b) {
+  const hits = [], s = (o, t) => { for (let i = 0; i < t.length; i++) if (b[o + i] !== t.charCodeAt(i)) return false; return true; };
+  for (let i = 0; i < b.length - 4; i++) {
+    if (b[i] === 0xFF && b[i + 1] === 0xD8 && b[i + 2] === 0xFF && (b[i + 3] === 0xE0 || b[i + 3] === 0xE1)) hits.push({ o: i, d: 'JPEG image data' + (b[i + 3] === 0xE0 ? ', JFIF standard 1.01' : ', EXIF standard') });
+    else if (b[i] === 0x50 && s(i, 'PK\x03\x04')) { const dv = new DataView(b.buffer, b.byteOffset + i), nl = dv.getUint16(26, true); hits.push({ o: i, d: `Zip archive data, at least v${(dv.getUint16(4, true) / 10).toFixed(1)} to extract, name: ${bstr(b.subarray(i + 30, i + 30 + nl))}`, zip: true }); }
+    else if (b[i] === 0x89 && s(i, '\x89PNG\r\n')) hits.push({ o: i, d: 'PNG image' });
+    else if (b[i] === 0x53 && s(i, 'SQLite format 3\0')) hits.push({ o: i, d: 'SQLite 3.x database' });
+    else if (b[i] === 0x1F && b[i + 1] === 0x8B && b[i + 2] === 8) hits.push({ o: i, d: 'gzip compressed data' });
+    else if (b[i] === 0x25 && s(i, '%PDF-')) hits.push({ o: i, d: 'PDF document' });
+  }
+  return hits;
+}
+async function extractZips(b, from) {
+  const out = []; const hits = binwalkScan(b).filter(h => h.zip);
+  for (const h of hits) {
+    let p = h.o;
+    while (p + 30 < b.length && b[p] === 0x50 && b[p + 1] === 0x4B && b[p + 2] === 3 && b[p + 3] === 4) {
+      const dv = new DataView(b.buffer, b.byteOffset + p), meth = dv.getUint16(8, true), cs = dv.getUint32(18, true), nl = dv.getUint16(26, true), el = dv.getUint16(28, true);
+      const name = bstr(b.subarray(p + 30, p + 30 + nl)), raw = b.subarray(p + 30 + nl + el, p + 30 + nl + el + cs);
+      out.push({ name, bytes: meth === 8 ? await inflateRaw(raw) : raw.slice(), origin: 'extrait de ' + from });
+      p += 30 + nl + el + cs;
+    }
+  }
+  return out;
+}
+function stringsOf(b, min) {
+  const out = []; let cur = '', st = 0;
+  for (let i = 0; i <= b.length; i++) {
+    const c = i < b.length ? b[i] : 0;
+    if (c >= 32 && c < 127) { if (!cur) st = i; cur += String.fromCharCode(c); }
+    else { if (cur.length >= min) out.push([st, cur]); cur = ''; }
+  }
+  return out;
+}
+function hexdump(b, off, len) {
+  const L = []; const end = Math.min(b.length, off + len);
+  for (let o = off; o < end; o += 16) {
+    const row = b.subarray(o, Math.min(o + 16, end));
+    L.push(o.toString(16).padStart(8, '0') + '  ' + [...row].map(x => hex2(x)).join(' ').padEnd(47) + '  |' + [...row].map(x => x >= 32 && x < 127 ? String.fromCharCode(x) : '.').join('') + '|');
+  }
+  return L.join('\n');
+}
+
+/* décodeur (CyberChef allégé) */
+const OPS = {
+  'From Base64': { f: s => bstr(Uint8Array.from(atob(s.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))) },
+  'To Base64': { f: s => btoa(s) },
+  'From Hex': { f: s => { const h = s.replace(/0x|\s|\\x/g, ''); if (/[^0-9a-fA-F]/.test(h) || h.length % 2) throw new Error('hexadécimal invalide'); let o = ''; for (let i = 0; i < h.length; i += 2) o += String.fromCharCode(parseInt(h.substr(i, 2), 16)); return o; } },
+  'To Hex': { f: s => [...s].map(c => hex2(c.charCodeAt(0) & 255)).join('') },
+  'ROT13': { f: s => s.replace(/[a-z]/gi, c => { const b = c <= 'Z' ? 65 : 97; return String.fromCharCode((c.charCodeAt(0) - b + 13) % 26 + b); }) },
+  'Caesar': { p: 'décalage', d: '3', f: (s, n) => { n = ((parseInt(n, 10) || 0) % 26 + 26) % 26; return s.replace(/[a-z]/gi, c => { const b = c <= 'Z' ? 65 : 97; return String.fromCharCode((c.charCodeAt(0) - b + n) % 26 + b); }); } },
+  'XOR': { p: 'clé (hex)', d: '2a', f: (s, k) => { const key = k.replace(/\s/g, '').match(/../g) || []; if (!key.length) throw new Error('clé vide'); return [...s].map((c, i) => String.fromCharCode((c.charCodeAt(0) ^ parseInt(key[i % key.length], 16)) & 255)).join(''); } },
+  'XOR Brute Force': { f: s => { const L = []; for (let k = 0; k < 256; k++) { const t = [...s].map(c => String.fromCharCode((c.charCodeAt(0) ^ k) & 255)).join(''); const pr = [...t].filter(c => c >= ' ' && c <= '~').length / (t.length || 1); if (pr > 0.9) L.push('Clé ' + hex2(k) + ' : ' + t.slice(0, 200)); } return L.join('\n') || '(aucune clé ne donne du texte lisible)'; } },
+  'From Binary': { f: s => (s.replace(/[^01]/g, '').match(/.{8}/g) || []).map(x => String.fromCharCode(parseInt(x, 2))).join('') },
+  'From Base32': { f: s => { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let bits = ''; for (const c of s.toUpperCase().replace(/=+$/, '').replace(/\s/g, '')) { const i = A.indexOf(c); if (i < 0) throw new Error('Base32 invalide'); bits += i.toString(2).padStart(5, '0'); } return (bits.match(/.{8}/g) || []).map(x => String.fromCharCode(parseInt(x, 2))).join(''); } },
+  'Reverse': { f: s => [...s].reverse().join('') },
+  'Magic': { f: s => { const t = s.trim(); if (/^[0-9a-fA-F\s]+$/.test(t) && t.replace(/\s/g, '').length % 2 === 0) return OPS['From Hex'].f(t); if (/^[A-Za-z0-9+/=\s]+$/.test(t)) { try { return OPS['From Base64'].f(t); } catch (e) {} } if (/^[01\s]+$/.test(t)) return OPS['From Binary'].f(t); return 'Magic : rien d\'évident (essaie ROT13, XOR…)'; } },
+};
+function runRecipe(input, recipe) {
+  let s = input;
+  for (const r of recipe) { try { s = OPS[r.op].f(s, r.arg); } catch (e) { return { out: s, err: r.op + ' : ' + e.message }; } }
+  return { out: s };
+}
+
+/* SQLite allégé */
+function varint(u, o) { let v = 0; for (let i = 0; i < 8; i++) { const b = u[o + i]; v = v * 128 + (b & 0x7f); if (!(b & 0x80)) return [v, i + 1]; } return [v * 256 + u[o + 8], 9]; }
+function sqliteRead(u) {
+  if (bstr(u.subarray(0, 15)) !== 'SQLite format 3') throw new Error('ce fichier n\'est pas une base SQLite');
+  const dv = new DataView(u.buffer, u.byteOffset, u.byteLength); let ps = dv.getUint16(16); if (ps === 1) ps = 65536;
+  function rec(o) {
+    const [hs, n0] = varint(u, o); let p = o + n0; const types = [];
+    while (p < o + hs) { const [t, n] = varint(u, p); types.push(t); p += n; }
+    const out = [];
+    for (const t of types) {
+      let len = t <= 4 ? t : t === 5 ? 6 : t === 6 || t === 7 ? 8 : t >= 12 ? (t - 12 - (t % 2 ? 1 : 0)) / 2 : 0;
+      if (t === 0) out.push(null);
+      else if (t <= 6) { let v = 0n; for (let k = 0; k < len; k++) v = (v << 8n) | BigInt(u[p + k]); if (u[p] & 0x80) v -= 1n << BigInt(8 * len); out.push(Number(v)); }
+      else if (t === 7) out.push(new DataView(u.buffer, u.byteOffset + p, 8).getFloat64(0));
+      else if (t === 8) out.push(0); else if (t === 9) out.push(1);
+      else if (t % 2 === 1) out.push(utf8(u.subarray(p, p + len))); else out.push('<blob ' + len + ' o>');
+      p += len;
+    }
+    return out;
+  }
+  function table(pg) {
+    const base = (pg - 1) * ps, h = pg === 1 ? base + 100 : base, type = u[h], n = dv.getUint16(h + 3);
+    const rows = [];
+    if (type === 0x0D) { for (let i = 0; i < n; i++) { let o = base + dv.getUint16(h + 8 + i * 2); const [, a] = varint(u, o); o += a; const [, b] = varint(u, o); o += b; rows.push(rec(o)); } }
+    else if (type === 0x05) { for (let i = 0; i < n; i++) rows.push(...table(dv.getUint32(base + dv.getUint16(h + 12 + i * 2)))); rows.push(...table(dv.getUint32(h + 8))); }
+    return rows;
+  }
+  const master = table(1).map(r => ({ type: r[0], name: r[1], root: r[3], sql: r[4] }));
+  return { master, rows: name => { const t = master.find(m => m.type === 'table' && m.name.toLowerCase() === name.toLowerCase()); if (!t) throw new Error('no such table: ' + name); const cols = (t.sql.match(/\(([\s\S]*)\)/)[1]).split(',').map(x => x.trim().split(/\s+/)[0]); return { cols, rows: table(t.root) }; } };
+}
+
+/* pcap allégé */
+function pcapParse(u) {
+  const dv = new DataView(u.buffer, u.byteOffset, u.byteLength), m = dv.getUint32(0, true);
+  const le = m === 0xA1B2C3D4; if (!le && m !== 0xD4C3B2A1) throw new Error('ce n\'est pas une capture pcap');
+  const pk = [], streams = new Map(); let off = 24, t0 = null;
+  while (off + 16 <= u.length) {
+    const sec = dv.getUint32(off, le), us = dv.getUint32(off + 4, le), cl = dv.getUint32(off + 8, le), d = u.subarray(off + 16, off + 16 + cl); off += 16 + cl;
+    const ts = sec + us / 1e6; if (t0 === null) t0 = ts;
+    const p = { no: pk.length + 1, t: ts - t0, len: d.length, data: d, proto: 'Ethernet', src: '', dst: '', info: '', payload: new Uint8Array(0), stream: -1 };
+    if (d.length > 34 && d[12] === 8 && d[13] === 0) {
+      const ihl = (d[14] & 15) * 4, tl = (d[16] << 8) | d[17], ip = d.subarray(14, 14 + tl);
+      const a = [...ip.subarray(12, 16)].join('.'), b = [...ip.subarray(16, 20)].join('.');
+      p.src = a; p.dst = b; p.proto = ip[9] === 6 ? 'TCP' : 'IPv4';
+      if (ip[9] === 6) {
+        const t = ip.subarray(ihl), sp = (t[0] << 8) | t[1], dp = (t[2] << 8) | t[3], doff = (t[12] >> 4) * 4, fl = t[13];
+        p.sport = sp; p.dport = dp; p.payload = t.subarray(doff);
+        const key = [a + ':' + sp, b + ':' + dp].sort().join('|'); if (!streams.has(key)) streams.set(key, streams.size); p.stream = streams.get(key);
+        const fn = [['FIN', 1], ['SYN', 2], ['RST', 4], ['PSH', 8], ['ACK', 16]].filter(x => fl & x[1]).map(x => x[0]).join(', ');
+        p.info = `${sp} → ${dp} [${fn}] Len=${p.payload.length}`;
+        const txt = bstr(p.payload.subarray(0, 80)); const first = txt.split('\r\n')[0];
+        if (/^(GET|POST|PUT|HEAD) /.test(first) || /^HTTP\/1/.test(first)) { p.proto = 'HTTP'; p.info = first; }
+        p.src = a + ':' + sp; p.dst = b + ':' + dp;
+      }
+    }
+    pk.push(p);
+  }
+  return pk;
+}
+function followStream(pk, id) {
+  const ps = pk.filter(p => p.stream === id && p.payload.length); if (!ps.length) return [];
+  const cli = ps[0].src, segs = [];
+  for (const p of ps) { const dir = p.src === cli ? 'c' : 's', t = bstr(p.payload); if (segs.length && segs[segs.length - 1].dir === dir) segs[segs.length - 1].t += t; else segs.push({ dir, t }); }
+  return segs;
+}
+function pcapFilter(p, f) {
+  f = f.trim().toLowerCase(); if (!f) return true;
+  let m;
+  if (f === 'http') return p.proto === 'HTTP';
+  if (f === 'tcp') return p.proto === 'TCP' || p.proto === 'HTTP';
+  if ((m = f.match(/^tcp\.stream\s*==?\s*(?:eq\s*)?(\d+)$/)) || (m = f.match(/^tcp\.stream\s+eq\s+(\d+)$/))) return p.stream === +m[1];
+  if ((m = f.match(/^ip\.addr\s*==\s*([\d.]+)$/))) return p.src.split(':')[0] === m[1] || p.dst.split(':')[0] === m[1];
+  if ((m = f.match(/^(?:frame|tcp)\s+contains\s+"?([^"]+)"?$/))) return bstr(p.data).toLowerCase().includes(m[1]);
+  return (p.info + p.src + p.dst + p.proto).toLowerCase().includes(f);
+}
+
+/* LSB (zsteg allégé) */
+function lsbScan(rgba, w, h) {
+  const combos = [['r', [0]], ['g', [1]], ['b', [2]], ['rgb', [0, 1, 2]]], res = [];
+  for (const [nm, ch] of combos) for (const order of ['msb', 'lsb']) {
+    const bits = []; const need = 8 * 400;
+    outer: for (let i = 0; i < w * h; i++) for (const c of ch) { bits.push(rgba[i * 4 + c] & 1); if (bits.length >= need) break outer; }
+    let txt = '';
+    for (let k = 0; k + 8 <= bits.length; k += 8) {
+      let v = 0; for (let j = 0; j < 8; j++) v = order === 'msb' ? (v << 1) | bits[k + j] : v | (bits[k + j] << j);
+      if (v === 0) break; if ((v < 32 || v > 126) && v !== 10) { if (txt.length < 4) txt = ''; break; } txt += String.fromCharCode(v);
+    }
+    if (txt.length >= 6) res.push(`b1,${nm},${order === 'msb' ? 'msb' : 'lsb'},xy  .. text: "${txt}"`);
+  }
+  return res;
+}
+
+
+/* décodeur QR intégré (image nette, axes alignés) : lit le code et corrige les erreurs par Reed-Solomon */
+const QR_EC = {
+  1: [[7, [[1, 19]]], [10, [[1, 16]]], [13, [[1, 13]]], [17, [[1, 9]]]],
+  2: [[10, [[1, 34]]], [16, [[1, 28]]], [22, [[1, 22]]], [28, [[1, 16]]]],
+  3: [[15, [[1, 55]]], [26, [[1, 44]]], [18, [[2, 17]]], [22, [[2, 13]]]],
+  4: [[20, [[1, 80]]], [18, [[2, 32]]], [26, [[2, 24]]], [16, [[4, 9]]]],
+  5: [[26, [[1, 108]]], [24, [[2, 43]]], [18, [[2, 15], [2, 16]]], [22, [[2, 11], [2, 12]]]],
+  6: [[18, [[2, 68]]], [16, [[4, 27]]], [24, [[4, 19]]], [28, [[4, 15]]]],
+  7: [[20, [[2, 78]]], [18, [[4, 31]]], [18, [[2, 14], [4, 15]]], [26, [[4, 13], [1, 14]]]],
+  8: [[24, [[2, 97]]], [22, [[2, 38], [2, 39]]], [22, [[4, 18], [2, 19]]], [26, [[4, 14], [2, 15]]]],
+  9: [[30, [[2, 116]]], [22, [[3, 36], [2, 37]]], [20, [[4, 16], [4, 17]]], [24, [[4, 12], [4, 13]]]],
+  10: [[18, [[2, 68], [2, 69]]], [26, [[4, 43], [1, 44]]], [24, [[6, 19], [2, 20]]], [28, [[6, 15], [2, 16]]]],
+};
+const QR_TOTAL = [0, 26, 44, 70, 100, 134, 172, 196, 242, 292, 346];
+const QR_ALIGN = { 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50] };
+const GF_EXP = new Uint8Array(512), GF_LOG = new Uint8Array(256);
+(() => { let x = 1; for (let i = 0; i < 255; i++) { GF_EXP[i] = x; GF_LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; } for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255]; })();
+const gmul = (a, b) => a && b ? GF_EXP[GF_LOG[a] + GF_LOG[b]] : 0;
+const gdiv = (a, b) => a ? GF_EXP[(GF_LOG[a] + 255 - GF_LOG[b]) % 255] : 0;
+const gpow = (x, e) => x ? GF_EXP[(GF_LOG[x] * e) % 255] : (e === 0 ? 1 : 0);
+function rsCorrect(msg, ec) {
+  const n = msg.length, syn = () => { const S = []; for (let i = 0; i < ec; i++) { let s = 0; for (let j = 0; j < n; j++) s = gmul(s, GF_EXP[i]) ^ msg[j]; S.push(s); } return S; };
+  const S = syn(); if (!S.some(Boolean)) return 0;
+  let C = [1], B = [1], L = 0, m = 1, b = 1;
+  for (let k = 0; k < ec; k++) {
+    let d = S[k]; for (let i = 1; i <= L; i++) d ^= gmul(C[i] || 0, S[k - i]);
+    if (d === 0) { m++; continue; }
+    const T = C.slice(), coef = gdiv(d, b); while (C.length < B.length + m) C.push(0); for (let i = 0; i < B.length; i++) C[i + m] ^= gmul(coef, B[i]);
+    if (2 * L <= k) { L = k + 1 - L; B = T; b = d; m = 1; } else m++;
+  }
+  if (L * 2 > ec) throw new Error('trop de dégâts pour la correction d\'erreurs');
+  const pos = []; for (let j = 0; j < n; j++) { const xi = GF_EXP[(255 - ((n - 1 - j) % 255)) % 255]; let v = 0; for (let i = 0; i < C.length; i++) if (C[i]) v ^= gmul(C[i], gpow(xi, i)); if (v === 0) pos.push(j); }
+  if (pos.length !== L) throw new Error('trop de dégâts pour la correction d\'erreurs');
+  const Om = new Array(ec).fill(0); for (let i = 0; i < ec; i++) for (let j = 0; j < C.length && i + j < ec; j++) Om[i + j] ^= gmul(S[i], C[j]);
+  for (const j of pos) {
+    const deg = n - 1 - j, X = GF_EXP[deg % 255], Xi = GF_EXP[(255 - (deg % 255)) % 255];
+    let om = 0; for (let i = 0; i < ec; i++) if (Om[i]) om ^= gmul(Om[i], gpow(Xi, i));
+    let ld = 0; for (let i = 1; i < C.length; i += 2) if (C[i]) ld ^= gmul(C[i], gpow(Xi, i - 1));
+    if (!ld) throw new Error('correction impossible'); msg[j] ^= gmul(X, gdiv(om, ld));
+  }
+  if (syn().some(Boolean)) throw new Error('correction impossible');
+  return pos.length;
+}
+function qrFormatCodes() { const o = []; for (let d = 0; d < 32; d++) { let v = d << 10; for (let i = 4; i >= 0; i--) if (v & (1 << (i + 10))) v ^= 0x537 << i; o.push([((d << 10) | v) ^ 0x5412, d]); } return o; }
+function qrDecode(rgba, W, H) {
+  const lum = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) lum[i] = (rgba[i * 4] * 299 + rgba[i * 4 + 1] * 587 + rgba[i * 4 + 2] * 114) / 1000;
+  const dk = (x, y) => lum[y * W + x] < 128;
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (dk(x, y)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) throw new Error('aucun code trouvé dans l\'image');
+  let run = 0; while (x0 + run <= x1 && dk(x0 + run, y0 + 2)) run++;
+  const mod = run / 7, bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+  let ver = Math.round((Math.round(bw / mod) - 21) / 4) + 1; if (ver < 1 || ver > 10) throw new Error('version de QR non gérée (1 à 10)');
+  const N = 21 + 4 * (ver - 1), px = bw / N, py = bh / N;
+  const g = []; for (let r = 0; r < N; r++) { g.push([]); for (let c = 0; c < N; c++) { let s = 0; for (const dx of [-0.25, 0, 0.25]) for (const dy of [-0.25, 0, 0.25]) s += dk(Math.min(W - 1, Math.round(x0 + (c + 0.5 + dx) * px)), Math.min(H - 1, Math.round(y0 + (r + 0.5 + dy) * py))) ? 1 : 0; g[r].push(s >= 5 ? 1 : 0); } }
+  const bitsAt = list => list.reduce((v, [r, c]) => (v << 1) | g[r][c], 0);
+  const f1 = bitsAt([[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]]);
+  const l2 = []; for (let j = N - 1; j >= N - 7; j--) l2.push([j, 8]); for (let i = N - 8; i < N; i++) l2.push([8, i]);
+  const f2 = bitsAt(l2), pc = v => { let n = 0; while (v) { n += v & 1; v >>= 1; } return n; };
+  let best = null; for (const [code, d] of qrFormatCodes()) for (const f of [f1, f2]) { const dist = pc(code ^ f); if (!best || dist < best.dist) best = { dist, d }; }
+  if (best.dist > 3) throw new Error('informations de format illisibles');
+  const lvl = { 1: 0, 0: 1, 3: 2, 2: 3 }[best.d >> 3], mask = best.d & 7;
+  const fn = Array.from({ length: N }, () => new Array(N).fill(false));
+  const setR = (r0, r1, c0, c1) => { for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (r >= 0 && r < N && c >= 0 && c < N) fn[r][c] = true; };
+  setR(0, 8, 0, 8); setR(0, 8, N - 8, N - 1); setR(N - 8, N - 1, 0, 8); setR(6, 6, 0, N - 1); setR(0, N - 1, 6, 6);
+  if (ver >= 2) { const a = QR_ALIGN[ver]; for (const r of a) for (const c of a) { if ((r < 9 && c < 9) || (r < 9 && c > N - 10) || (r > N - 10 && c < 9)) continue; setR(r - 2, r + 2, c - 2, c + 2); } }
+  if (ver >= 7) { setR(0, 5, N - 11, N - 9); setR(N - 11, N - 9, 0, 5); }
+  const mk = [(r, c) => (r + c) % 2 === 0, (r) => r % 2 === 0, (r, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0, (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0, (r, c) => (r * c) % 2 + (r * c) % 3 === 0, (r, c) => ((r * c) % 2 + (r * c) % 3) % 2 === 0, (r, c) => ((r + c) % 2 + (r * c) % 3) % 2 === 0][mask];
+  const bits = []; let up = true;
+  for (let col = N - 1; col >= 1; col -= 2) { if (col === 6) col = 5; for (let i = 0; i < N; i++) { const r = up ? N - 1 - i : i; for (let dc = 0; dc < 2; dc++) { const c = col - dc; if (!fn[r][c]) bits.push(g[r][c] ^ (mk(r, c) ? 1 : 0)); } } up = !up; }
+  const cw = []; for (let i = 0; i + 8 <= QR_TOTAL[ver] * 8 && i + 8 <= bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  const [ecPer, groups] = QR_EC[ver][lvl], dl = []; for (const [cnt, dc] of groups) for (let k = 0; k < cnt; k++) dl.push(dc);
+  const nb = dl.length, maxD = Math.max(...dl), blocks = dl.map(() => []); let p = 0;
+  for (let i = 0; i < maxD; i++) for (let b = 0; b < nb; b++) if (i < dl[b]) blocks[b].push(cw[p++]);
+  const ecs = dl.map(() => []); for (let i = 0; i < ecPer; i++) for (let b = 0; b < nb; b++) ecs[b].push(cw[p++]);
+  let corrected = 0, data = [];
+  for (let b = 0; b < nb; b++) { const msg = blocks[b].concat(ecs[b]); corrected += rsCorrect(msg, ecPer); data = data.concat(msg.slice(0, dl[b])); }
+  let s = '', q = 0; const bs = data.map(v => v.toString(2).padStart(8, '0')).join(''), rd = n => { const v = parseInt(bs.substr(q, n), 2); q += n; return v; };
+  const cc = ver < 10 ? { 1: 10, 2: 9, 4: 8 } : { 1: 12, 2: 11, 4: 16 }, AL = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+  while (q + 4 <= bs.length) {
+    const m = rd(4); if (m === 0) break;
+    if (m === 4) { const n = rd(cc[4]), a = []; for (let i = 0; i < n; i++) a.push(rd(8)); s += utf8(Uint8Array.from(a)); }
+    else if (m === 2) { const n = rd(cc[2]); for (let i = 0; i + 1 < n; i += 2) { const v = rd(11); s += AL[Math.floor(v / 45)] + AL[v % 45]; } if (n % 2) s += AL[rd(6)]; }
+    else if (m === 1) { let n = rd(cc[1]); while (n >= 3) { s += String(rd(10)).padStart(3, '0'); n -= 3; } if (n === 2) s += String(rd(7)).padStart(2, '0'); else if (n === 1) s += String(rd(4)); }
+    else if (m === 7) { rd(8); } else throw new Error('mode de données non géré');
+  }
+  return { text: s, ver, level: 'LMQH'[lvl], mask, corrected, ecTotal: ecPer * nb };
+}
+
+/* brainfuck */
+function bfRun(prog, limit = 2e6) {
+  const tape = new Uint8Array(30000), jump = {}, st = []; let out = '', ptr = 0, i = 0, steps = 0;
+  for (let k = 0; k < prog.length; k++) { if (prog[k] === '[') st.push(k); else if (prog[k] === ']') { if (!st.length) throw new Error('] sans ['); const j = st.pop(); jump[j] = k; jump[k] = j; } }
+  if (st.length) throw new Error('[ sans ]');
+  while (i < prog.length) {
+    if (++steps > limit) throw new Error('trop d\'étapes (boucle infinie ?)');
+    const c = prog[i];
+    if (c === '+') tape[ptr]++; else if (c === '-') tape[ptr]--; else if (c === '>') ptr++; else if (c === '<') ptr--;
+    else if (c === '.') out += String.fromCharCode(tape[ptr]); else if (c === '[' && !tape[ptr]) i = jump[i]; else if (c === ']' && tape[ptr]) i = jump[i];
+    i++;
+  }
+  return out;
+}
+
+/* FFT + spectrogramme */
+const FFTC = {};
+function fft(re, im) {
+  const n = re.length; let T = FFTC[n];
+  if (!T) {
+    const rev = new Uint32Array(n), cs = new Float64Array(n / 2), sn = new Float64Array(n / 2);
+    for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; rev[i] = j; }
+    for (let k = 0; k < n / 2; k++) { cs[k] = Math.cos(-2 * Math.PI * k / n); sn[k] = Math.sin(-2 * Math.PI * k / n); }
+    T = FFTC[n] = { rev, cs, sn };
+  }
+  const { rev, cs, sn } = T;
+  for (let i = 1; i < n; i++) { const j = rev[i]; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const h = len >> 1, st = n / len;
+    for (let i = 0; i < n; i += len) for (let k = 0, w = 0; k < h; k++, w += st) {
+      const a = i + k, b = a + h, cr = cs[w], ci = sn[w], tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+      re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+    }
+  }
+}
+function wavParse(u) {
+  const dv = new DataView(u.buffer, u.byteOffset, u.byteLength); if (bstr(u.subarray(0, 4)) !== 'RIFF') throw new Error('ce fichier n\'est pas un WAV');
+  let p = 12, sr = 44100, ch = 1, bits = 16, data = null;
+  while (p + 8 <= u.length) { const id = bstr(u.subarray(p, p + 4)), sz = dv.getUint32(p + 4, true);
+    if (id === 'fmt ') { ch = dv.getUint16(p + 10, true); sr = dv.getUint32(p + 12, true); bits = dv.getUint16(p + 22, true); }
+    if (id === 'data') { data = new Int16Array(u.slice(p + 8, p + 8 + sz).buffer); break; } p += 8 + sz + (sz & 1); }
+  if (!data || bits !== 16) throw new Error('WAV PCM 16 bits attendu');
+  return { sr, ch, data };
+}
+function spectro(w, maxHz) {
+  const N = 2048, hop = 441, x = w.ch === 1 ? w.data : w.data.filter((_, i) => i % w.ch === 0);
+  const cols = Math.max(1, Math.floor((x.length - N) / hop) + 1), bins = Math.min(N / 2, Math.floor(maxHz / (w.sr / N)));
+  const mag = new Float32Array(cols * bins), win = new Float32Array(N).map((_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)));
+  const re = new Float64Array(N), im = new Float64Array(N); let mx = -1e9;
+  for (let c = 0; c < cols; c++) {
+    for (let i = 0; i < N; i++) { re[i] = (x[c * hop + i] || 0) / 32768 * win[i]; im[i] = 0; }
+    fft(re, im);
+    for (let k = 0; k < bins; k++) { const v = 20 * Math.log10(Math.sqrt(re[k] * re[k] + im[k] * im[k]) + 1e-9); mag[c * bins + k] = v; if (v > mx) mx = v; }
+  }
+  return { mag, cols, bins, mx, binHz: w.sr / N };
+}
+
+/*__TERM__*/
+
+/* ---------- construction de l'interface des outils ---------- */
+const TOOLS = [['fichier', 'Fichier'], ['strings', 'Strings'], ['hex', 'Hexdump'], ['decod', 'Décodeur'], ['sqlite', 'SQLite'], ['archive', 'Archive'], ['image', 'Image · LSB · QR'], ['audio', 'Audio'], ['reseau', 'Réseau'], ['bf', 'Brainfuck'], ['steg', 'Steghide']];
+let curIdx = 0;
+const cur = () => VFS[curIdx];
+const say = (id, txt) => { const e = $('#' + id); if (e) e.textContent = txt; };
+
+function refreshFileSelect() {
+  $('#tf').innerHTML = VFS.map((f, i) => `<option value="${i}">${esc(f.name)} — ${esc(f.origin)} (${fmtSize(f.size != null ? f.size : f.bytes.length)})</option>`).join('');
+  $('#tf').value = String(curIdx); fileInfo();
+}
+function fileInfo() { const f = cur(); $('#finfo').textContent = f ? `${f.name} · ${fmtSize(f.bytes.length)} · ${detectType(f.bytes).split(',')[0]}` : ''; }
+function addVFS(name, bytes, origin) { VFS.push({ name, bytes, origin }); curIdx = VFS.length - 1; refreshFileSelect(); }
+function useInTools(name) { const i = VFS.findIndex(f => f.name === name); if (i >= 0) { curIdx = i; refreshFileSelect(); } }
+$('#tf').addEventListener('change', e => { curIdx = +e.target.value; fileInfo(); });
+$('#dlf').addEventListener('click', () => cur() && download(cur().name, cur().bytes));
+$('#upl').addEventListener('change', async e => { const f = e.target.files[0]; if (f) addVFS(f.name, new Uint8Array(await f.arrayBuffer()), 'importé'); e.target.value = ''; });
+
+function buildTools() {
+  $('#toolTabs').innerHTML = TOOLS.map(([k, l], i) => `<button data-t="${k}" aria-selected="${i === 0}">${l}</button>`).join('');
+  $('#toolTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#toolTabs button').forEach(x => x.setAttribute('aria-selected', x === b)); $$('.tool').forEach(t => t.classList.toggle('on', t.id === 't-' + b.dataset.t)); });
+  const P = (k, html) => `<div class="tool box ${k === 'fichier' ? 'on' : ''}" id="t-${k}">${html}</div>`;
+  $('#toolPanels').innerHTML =
+    P('fichier', `<div class="row"><button class="btn" data-a="file">file</button><button class="btn" data-a="exif">exiftool</button><button class="btn" data-a="bw">binwalk</button><button class="btn" data-a="bwe">binwalk -e</button></div>
+      <p class="note">Équivalents de <code>file</code>, <code>exiftool</code>, <code>binwalk</code> et <code>binwalk -e</code>. L'extraction ajoute les fichiers trouvés à la liste ci-dessus.</p><pre class="out" id="o-fichier">Choisis une commande.</pre>`) +
+    P('strings', `<div class="row"><label for="smin">Longueur min.</label><input type="number" id="smin" value="4" min="1"><label for="sgrep">grep -i</label><input type="text" id="sgrep" class="grow" placeholder="flag" spellcheck="false"><button class="btn" id="srun">strings</button></div><pre class="out" id="o-strings"></pre>`) +
+    P('hex', `<div class="row"><label for="hoff">Offset</label><input type="number" id="hoff" value="0" min="0"><label for="hlen">Longueur</label><select id="hlen"><option>256</option><option selected>512</option><option>1024</option><option>4096</option></select><button class="btn" id="hrun">hexdump -C</button><button class="btn" id="hprev">◀</button><button class="btn" id="hnext">▶</button></div><pre class="out nowrap" id="o-hex"></pre>`) +
+    P('decod', `<p class="note">Une recette, comme dans CyberChef : les opérations s'appliquent de haut en bas. <button class="btn small" id="dload">Charger le fichier courant comme texte</button></p>
+      <label for="din" class="note">Entrée</label><textarea id="din" rows="3" spellcheck="false"></textarea>
+      <div class="row"><select id="dop" class="grow" style="max-width:220px">${Object.keys(OPS).map(o => `<option>${o}</option>`).join('')}</select><button class="btn" id="dadd">Ajouter à la recette</button><button class="btn" id="dclr">Vider</button></div>
+      <div id="drecipe"></div><label for="dout" class="note">Sortie</label><textarea id="dout" rows="5" readonly spellcheck="false"></textarea><div class="fb bad" id="derr"></div>`) +
+    P('sqlite', `<div class="row"><button class="btn" id="sopen">.tables / .schema</button><input type="text" id="sq" class="grow" value="select * from logs;" aria-label="Requête" spellcheck="false"><button class="btn" id="sqrun">Exécuter</button></div>
+      <p class="note">Gère <code>SELECT colonnes FROM table;</code> (sans WHERE).</p><pre class="out" id="o-sqlite"></pre>`) +
+    P('archive', `<div class="row"><button class="btn" id="aopen">Décompresser (gunzip + tar)</button></div><pre class="out nowrap" id="o-archive">Choisis un fichier .tar.gz puis décompresse-le.</pre>
+      <div class="row"><label for="agrep">grep -ri</label><input type="text" id="agrep" class="grow" placeholder="backup" spellcheck="false"><button class="btn" id="agrun">Chercher</button><button class="btn" id="afile">file *</button></div>
+      <div id="alist"></div><pre class="out nowrap" id="o-archive2"></pre>`) +
+    P('image', `<div class="row"><button class="btn" id="iview">Afficher l'image</button><button class="btn" id="ilsb">zsteg -a</button><button class="btn" id="iqr">Lire le QR code</button></div>
+      <div id="iprev"></div><pre class="out" id="o-image"></pre>`) +
+    P('audio', `<div class="row"><button class="btn" id="aud">Afficher le spectrogramme</button><label for="amax">Fréquence max</label><select id="amax"><option value="10000" selected>10 kHz</option><option value="22050">22 kHz</option></select><label for="adb">Contraste</label><input type="number" id="adb" value="70" min="20" max="120" style="width:80px"> dB</div>
+      <div class="note" id="o-audio"></div><div class="canvaswrap"><canvas id="cv" width="10" height="10"></canvas></div>`) +
+    P('reseau', `<div class="row"><button class="btn" id="pload">Charger la capture</button><label for="pfil">Filtre</label><input type="text" id="pfil" class="grow" placeholder="http" spellcheck="false"><button class="btn" id="pfollow">Suivre le flux TCP</button></div>
+      <div class="tw" style="max-height:260px;overflow:auto"><table><thead><tr><th>No.</th><th>Temps</th><th>Source</th><th>Destination</th><th>Proto</th><th>Long.</th><th>Info</th></tr></thead><tbody id="ptb"></tbody></table></div><pre class="out nowrap" id="o-reseau"></pre>`) +
+    P('bf', `<div class="row"><button class="btn small" id="bfload">Charger le fichier courant</button><button class="btn" id="bfrun">Exécuter</button></div><textarea id="bfin" rows="4" spellcheck="false" aria-label="Programme"></textarea><pre class="out" id="o-bf"></pre>`) +
+    P('steg', `<p class="note"><strong>Simulation pédagogique.</strong> Le vrai <code>coffre.jpg</code> sera produit avec steghide sur ta machine (<code>organisateur/make_coffre_steghide.sh</code>) ; ici, l'outil reproduit seulement le comportement de <code>steghide extract</code>.</p>
+      <div class="row"><label for="spw">Phrase de passe</label><input type="password" id="spw" class="grow" autocomplete="off"><button class="btn" id="srn">steghide extract -sf</button></div><pre class="out" id="o-steg"></pre>`);
+
+  const need = (id, pred, msg) => { const f = cur(); if (!f) { say(id, 'Aucun fichier.'); return null; } if (pred && !pred(f.bytes)) { say(id, msg); return null; } return f; };
+  $('#toolPanels').addEventListener('click', async e => {
+    const a = e.target.closest('[data-a]'); if (!a) return; const f = cur(); if (!f) return;
+    if (a.dataset.a === 'file') say('o-fichier', `${f.name}: ${detectType(f.bytes)}`);
+    if (a.dataset.a === 'exif') say('o-fichier', exif(f.bytes, f.name));
+    if (a.dataset.a === 'bw' || a.dataset.a === 'bwe') {
+      const hits = binwalkScan(f.bytes);
+      let t = 'DECIMAL       HEXADECIMAL     DESCRIPTION\n' + '-'.repeat(70) + '\n' + hits.map(h => String(h.o).padEnd(14) + ('0x' + h.o.toString(16).toUpperCase()).padEnd(16) + h.d).join('\n');
+      if (a.dataset.a === 'bwe') { const ex = await extractZips(f.bytes, f.name); t += '\n\nExtraction : ' + (ex.length ? ex.map(x => x.name).join(', ') + ' (ajouté(s) à la liste des fichiers)' : 'rien à extraire'); for (const x of ex) addVFS(x.name, x.bytes, x.origin); }
+      say('o-fichier', t);
+    }
+  });
+  $('#srun').addEventListener('click', () => { const f = cur(); if (!f) return; const g = $('#sgrep').value.toLowerCase(); const L = stringsOf(f.bytes, Math.max(1, +$('#smin').value || 4)).filter(x => !g || x[1].toLowerCase().includes(g)); say('o-strings', L.slice(0, 3000).map(x => x[1]).join('\n') || '(aucune chaîne)'); });
+  const hx = () => { const f = cur(); if (f) say('o-hex', hexdump(f.bytes, Math.max(0, +$('#hoff').value || 0), +$('#hlen').value)); };
+  $('#hrun').addEventListener('click', hx);
+  $('#hprev').addEventListener('click', () => { $('#hoff').value = Math.max(0, (+$('#hoff').value || 0) - +$('#hlen').value); hx(); });
+  $('#hnext').addEventListener('click', () => { $('#hoff').value = (+$('#hoff').value || 0) + +$('#hlen').value; hx(); });
+
+  let recipe = [];
+  const drawRecipe = () => {
+    $('#drecipe').innerHTML = recipe.map((r, i) => `<div class="opline"><span class="nm">${i + 1}. ${r.op}</span>${OPS[r.op].p ? `<input type="text" data-ri="${i}" value="${esc(r.arg)}" aria-label="${OPS[r.op].p}" placeholder="${OPS[r.op].p}">` : ''}<button class="btn small" data-rm="${i}">Retirer</button></div>`).join('');
+    const o = runRecipe($('#din').value, recipe); $('#dout').value = o.out; say('derr', o.err || '');
+  };
+  $('#dadd').addEventListener('click', () => { const op = $('#dop').value; recipe.push({ op, arg: OPS[op].d || '' }); drawRecipe(); });
+  $('#dclr').addEventListener('click', () => { recipe = []; drawRecipe(); });
+  $('#din').addEventListener('input', drawRecipe);
+  $('#dload').addEventListener('click', () => { const f = cur(); if (f) { $('#din').value = bstr(f.bytes.subarray(0, 20000)).replace(/\n$/, ''); drawRecipe(); } });
+  $('#drecipe').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { recipe.splice(+b.dataset.rm, 1); drawRecipe(); } });
+  $('#drecipe').addEventListener('input', e => { const i = e.target.dataset.ri; if (i !== undefined) { recipe[+i].arg = e.target.value; const o = runRecipe($('#din').value, recipe); $('#dout').value = o.out; say('derr', o.err || ''); } });
+
+  let db = null;
+  const openDb = () => { const f = need('o-sqlite', null); if (!f) return null; try { db = sqliteRead(f.bytes); return db; } catch (err) { say('o-sqlite', 'Erreur : ' + err.message); return null; } };
+  $('#sopen').addEventListener('click', () => { const d = openDb(); if (d) say('o-sqlite', d.master.filter(m => m.type === 'table').map(m => m.name).join('  ') + '\n\n' + d.master.map(m => m.sql + ';').join('\n')); });
+  $('#sqrun').addEventListener('click', () => {
+    const d = openDb(); if (!d) return; const m = $('#sq').value.trim().replace(/;$/, '').match(/^select\s+(.+?)\s+from\s+(\w+)$/i);
+    if (!m) { say('o-sqlite', 'Cette version gère seulement : SELECT colonnes FROM table;'); return; }
+    try { const t = d.rows(m[2]); const want = m[1].trim() === '*' ? t.cols : m[1].split(',').map(x => x.trim()); const idx = want.map(c => { const i = t.cols.findIndex(x => x.toLowerCase() === c.toLowerCase()); if (i < 0) throw new Error('no such column: ' + c); return i; }); say('o-sqlite', t.rows.map(r => idx.map(i => r[i]).join('|')).join('\n') || '(aucune ligne)'); } catch (err) { say('o-sqlite', 'Erreur : ' + err.message); }
+  });
+
+  let arch = null;
+  $('#aopen').addEventListener('click', async () => {
+    const f = cur(); if (!f) return;
+    try {
+      let t = f.bytes; if (t[0] === 0x1F && t[1] === 0x8B) t = await gunzip(t);
+      const ents = []; let p = 0;
+      while (p + 512 <= t.length && t[p] !== 0) { const nm = bstr(t.subarray(p, p + 100)).replace(/\0.*$/, ''), sz = parseInt(bstr(t.subarray(p + 124, p + 135)).trim() || '0', 8), ty = String.fromCharCode(t[p + 156]); ents.push({ name: nm, dir: ty === '5', bytes: ty === '5' ? null : t.slice(p + 512, p + 512 + sz) }); p += 512 + Math.ceil(sz / 512) * 512; }
+      if (!ents.length) throw new Error('aucune entrée tar');
+      arch = ents; say('o-archive', ents.map(e => (e.dir ? 'd ' : '- ') + e.name + (e.dir ? '' : '  (' + fmtSize(e.bytes.length) + ')')).join('\n'));
+      $('#alist').innerHTML = '<p class="note" style="margin:10px 0 4px">Ouvrir un fichier dans les autres outils :</p>' + ents.filter(e => !e.dir).map((e, i) => `<button class="btn small" style="margin:2px" data-ao="${esc(e.name)}">${esc(e.name.split('/').slice(1).join('/'))}</button>`).join('');
+    } catch (err) { say('o-archive', 'Erreur : ' + err.message + ' (choisis un fichier .tar.gz)'); }
+  });
+  $('#agrun').addEventListener('click', () => { if (!arch) { say('o-archive2', 'Décompresse d\'abord l\'archive.'); return; } const g = $('#agrep').value.toLowerCase(); if (!g) return; const L = []; for (const e of arch) if (!e.dir) for (const ln of bstr(e.bytes).split('\n')) if (ln.toLowerCase().includes(g) && /^[\x09\x0a\x0d\x20-\x7e]*$/.test(ln)) L.push(e.name + ':' + ln); say('o-archive2', L.join('\n') || '(aucun résultat)'); });
+  $('#afile').addEventListener('click', () => { if (!arch) { say('o-archive2', 'Décompresse d\'abord l\'archive.'); return; } say('o-archive2', arch.filter(e => !e.dir).map(e => e.name + ': ' + detectType(e.bytes)).join('\n')); });
+  $('#alist').addEventListener('click', e => { const b = e.target.closest('[data-ao]'); if (!b || !arch) return; const en = arch.find(x => x.name === b.dataset.ao); addVFS(en.name.split('/').pop(), en.bytes, 'extrait de l\'archive'); say('o-archive2', en.name + ' ajouté à la liste : choisis-le dans « Fichier » ci-dessus.'); });
+
+  let imgUrl = null;
+  const showImg = () => { const f = cur(); if (!f) return null; if (imgUrl) URL.revokeObjectURL(imgUrl); const mime = f.bytes[0] === 0x89 ? 'image/png' : 'image/jpeg'; imgUrl = URL.createObjectURL(new Blob([f.bytes], { type: mime })); $('#iprev').innerHTML = `<img class="imgprev" id="iimg" alt="${esc(f.name)}" src="${imgUrl}">`; return $('#iimg'); };
+  const loadImg = () => new Promise(res => { const im = showImg(); if (!im) return res(null); im.onload = () => res(im); im.onerror = () => { say('o-image', 'Ce fichier n\'est pas une image lisible (vérifie avec « file »).'); res(null); }; });
+  $('#iview').addEventListener('click', async () => { const im = await loadImg(); if (im) say('o-image', `${cur().name} : ${im.naturalWidth} x ${im.naturalHeight}`); });
+  $('#ilsb').addEventListener('click', async () => { const im = await loadImg(); if (!im) return; const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; const r = lsbScan(d, c.width, c.height); say('o-image', r.length ? r.join('\n') : 'Rien de lisible dans les bits de poids faible (R, G, B, RGB).'); });
+  $('#iqr').addEventListener('click', async () => {
+    const im = await loadImg(); if (!im) return;
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+    try { const r = qrDecode(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height); say('o-image', `QR lu : ${r.text}\n\nVersion ${r.ver}, niveau de correction ${r.level}, masque ${r.mask}.\n` + (r.corrected ? `${r.corrected} mot(s)-code abîmé(s) ont été corrigés sur ${r.ecTotal} de redondance : c'est la correction d'erreurs du QR code.` : 'Aucun dégât à corriger.')); return; }
+    catch (err) { const why = err.message; if (!('BarcodeDetector' in window)) { say('o-image', 'Lecture impossible ici (' + why + '). Scanne l\'image avec ton téléphone (ou zbarimg).'); return; }
+      try { const r = await new BarcodeDetector({ formats: ['qr_code'] }).detect(im); say('o-image', r.length ? 'QR lu : ' + r[0].rawValue : 'Lecture impossible (' + why + '). Essaie avec ton téléphone ou zbarimg.'); } catch (e2) { say('o-image', 'Lecture impossible (' + why + '). Essaie avec ton téléphone.'); } }
+  });
+
+  $('#aud').addEventListener('click', () => {
+    const f = cur(); if (!f) return;
+    try {
+      const w = wavParse(f.bytes), maxHz = +$('#amax').value, s = spectro(w, maxHz), db = +$('#adb').value || 70, cv = $('#cv');
+      cv.width = s.cols; cv.height = s.bins; const ctx = cv.getContext('2d'), im = ctx.createImageData(s.cols, s.bins);
+      for (let c = 0; c < s.cols; c++) for (let k = 0; k < s.bins; k++) { const v = Math.max(0, Math.min(1, (s.mag[c * s.bins + k] - (s.mx - db)) / db)), y = s.bins - 1 - k, o = (y * s.cols + c) * 4, g = Math.pow(v, 0.8) * 255; im.data[o] = g; im.data[o + 1] = g; im.data[o + 2] = g; im.data[o + 3] = 255; }
+      ctx.putImageData(im, 0, 0); cv.style.width = '100%'; cv.style.height = 'auto'; cv.style.aspectRatio = (s.cols / (s.bins * 0.4)).toFixed(3);
+      say('o-audio', `${(w.data.length / w.sr).toFixed(1)} s · ${w.sr} Hz · axe vertical 0 → ${(maxHz / 1000).toFixed(0)} kHz (bas → haut). Cherche du texte dessiné.`);
+    } catch (err) { say('o-audio', 'Erreur : ' + err.message); }
+  });
+
+  let pk = null, sel = null;
+  const drawPk = () => { const fl = $('#pfil').value; $('#ptb').innerHTML = pk.filter(p => pcapFilter(p, fl)).map(p => `<tr data-no="${p.no}" style="cursor:pointer${sel && sel.no === p.no ? ';background:var(--panel2)' : ''}"><td>${p.no}</td><td>${p.t.toFixed(3)}</td><td>${esc(p.src)}</td><td>${esc(p.dst)}</td><td>${p.proto}</td><td>${p.len}</td><td>${esc(p.info)}</td></tr>`).join(''); };
+  $('#pload').addEventListener('click', () => { const f = cur(); if (!f) return; try { pk = pcapParse(f.bytes); sel = null; drawPk(); say('o-reseau', pk.length + ' paquets. Clique sur une ligne pour voir ses octets, puis « Suivre le flux TCP ».'); } catch (err) { say('o-reseau', 'Erreur : ' + err.message); } });
+  $('#pfil').addEventListener('input', () => pk && drawPk());
+  $('#ptb').addEventListener('click', e => { const r = e.target.closest('tr'); if (!r || !pk) return; sel = pk.find(p => p.no === +r.dataset.no); drawPk(); say('o-reseau', `Paquet ${sel.no} (${sel.len} octets)\n\n` + hexdump(sel.data, 0, 512)); });
+  $('#pfollow').addEventListener('click', () => {
+    if (!pk) { say('o-reseau', 'Charge d\'abord la capture.'); return; } if (!sel || sel.stream < 0) { say('o-reseau', 'Sélectionne d\'abord un paquet TCP dans la liste.'); return; }
+    const segs = followStream(pk, sel.stream); const o = $('#o-reseau'); o.innerHTML = `<span class="note">Flux TCP n°${sel.stream} (rouge : client → serveur, bleu : serveur → client)</span>\n\n` + (segs.map(s => `<span class="${s.dir === 'c' ? 'r' : 'b'}">${esc(s.t)}</span>`).join('') || '(pas de données)');
+  });
+
+  $('#bfload').addEventListener('click', () => { const f = cur(); if (f) $('#bfin').value = bstr(f.bytes).trim(); });
+  $('#bfrun').addEventListener('click', () => { try { say('o-bf', bfRun($('#bfin').value) || '(aucune sortie)'); } catch (err) { say('o-bf', 'Erreur : ' + err.message); } });
+
+  $('#srn').addEventListener('click', () => {
+    const f = cur(); if (!f) return; const pw = $('#spw').value;
+    if (!(f.bytes[0] === 0xFF && f.bytes[1] === 0xD8)) { say('o-steg', `steghide: le format du fichier « ${f.name} » n'est pas supporté (JPEG, BMP, WAV ou AU attendus).`); return; }
+    if (f.name === 'coffre.jpg' && pw === 'orbite') { const t = new TextEncoder().encode(unx(D.x.steg) + '\n'); addVFS('contenu.txt', t, 'extrait par steghide'); say('o-steg', 'Entrez la passphrase : ' + '*'.repeat(pw.length) + '\nles données extraites ont été écrites dans "contenu.txt" (ajouté à la liste des fichiers).'); }
+    else if (f.name === 'coffre.jpg') say('o-steg', 'Entrez la passphrase : ' + '*'.repeat(pw.length) + '\nsteghide: impossible d\'extraire des données avec cette phrase de passe !');
+    else say('o-steg', 'steghide: impossible d\'extraire des données avec cette phrase de passe !');
+  });
+}
+
+
+/* ---------- vrai Linux : commande ssh ---------- */
+(function () {
+  const h = $('#sshhost'), p = $('#sshport'), u = $('#sshuser'), o = $('#sshcmd'); if (!h) return;
+  try { const v = JSON.parse(localStorage.getItem('sos-ssh') || '{}'); if (v.h) h.value = v.h; if (v.p) p.value = v.p; if (v.u) u.value = v.u; } catch (e) {}
+  const cmd = () => { const user = (u.value.trim() || 'equipe01').replace(/[^\w.-]/g, ''), host = h.value.trim().replace(/[^\w.:-]/g, '') || '<adresse>', port = +p.value || 2222; return `ssh ${user}@${host}` + (port !== 22 ? ` -p ${port}` : ''); };
+  const draw = () => { o.textContent = cmd(); try { localStorage.setItem('sos-ssh', JSON.stringify({ h: h.value, p: p.value, u: u.value })); } catch (e) {} };
+  [h, p, u].forEach(x => x.addEventListener('input', draw)); draw();
+  $('#sshcopy').addEventListener('click', async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(cmd()); b.textContent = 'Copié ✔'; } catch (err) { b.textContent = 'Sélectionne la commande ↑'; } setTimeout(() => { b.textContent = 'Copier la commande'; }, 1800); });
+})();
+
+/* ---------- démarrage ---------- */
+(async function init() {
+  await initFiles();
+  buildTools(); refreshFileSelect();
+  renderChallenges(); $('#orga').checked = !!S.orga;
+  B.go('http://station.local:8080/');
+  showTab(location.hash.slice(1) || 'defis');
+  if (!S.team) askTeam();
+  window.__ctf = { ensureTM, TM, unx, downloadAll, qrDecode, D, F, VFS, S, sha256hex, checkFlag, route, sqlWhere, detectType, exif, binwalkScan, extractZips, stringsOf, OPS, runRecipe, sqliteRead, pcapParse, followStream, lsbScan, bfRun, wavParse, spectro, gunzip, buildTar, buildZip, B };
+  (window.requestIdleCallback || setTimeout)(() => { ensureTM(); document.documentElement.dataset.ready = '1'; });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+=== BALISE DE DETRESSE - STATION ORBITALE ===
+Transmission recue 5/5.
+Code de confirmation : FLAG{bienvenue_a_bord}
+Merci de recopier ce code tel quel dans le scoreboard.

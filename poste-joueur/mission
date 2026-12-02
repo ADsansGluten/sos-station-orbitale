@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""mission [ID] [--indice]  : liste les défis ou affiche un énoncé (comme sur la plateforme)."""
+import json, os, sys, re
+D = json.load(open("/opt/sos/enonces.json", encoding="utf-8"))
+a = [x for x in sys.argv[1:] if not x.startswith("--")]
+hint = "--indice" in sys.argv
+if not a:
+    print("ID   Catégorie   Niv.        Pts  Titre")
+    for c in D:
+        print(f"{c['id']:<4} {c['category']:<11} {c['difficulty']:<11} {c['value']:>3}  {c['name']}")
+    print("\nmission ID : énoncé   mission ID --indice : indice   soumettre FLAG{...} : valider")
+    sys.exit(0)
+k = a[0].lower(); k = k.zfill(2) if k.isdigit() else k
+c = next((x for x in D if x["id"].lower() == k), None)
+if not c:
+    print("Défi inconnu :", a[0]); sys.exit(1)
+print(f"\033[1m{c['id']} — {c['name']}\033[0m\n{c['category']} · {c['difficulty']} · {c['value']} pts")
+if c["dir"]: print("Dossier : ~/missions/" + c["dir"])
+else: print("Pas de pièce jointe : ce défi se joue sur http://station.local:8080 (registre : http://registre.station.local:8090)")
+print("\n" + re.sub(r"\*\*(.+?)\*\*", r"\033[1m\1\033[0m", c["description"]))
+if hint: print("\nIndice : " + c["hint"])
+else: print("\nIndice : « mission " + c["id"] + " --indice »")

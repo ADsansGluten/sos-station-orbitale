@@ -1,0 +1,11 @@
+# Ambiance SOS Station Orbitale
+export PS1='\[\e[1;32m\]cadet@station\[\e[0m\]:\[\e[1;34m\]\w\[\e[0m\]\$ '
+export HISTCONTROL=ignoredups
+cd ~/missions 2>/dev/null
+if [ -z "$SOS_BANNER" ]; then
+  export SOS_BANNER=1
+  printf '\n\e[1;36m▌ SOS STATION ORBITALE · poste de travail (vrai Linux)\e[0m\n'
+  printf 'Pièces jointes : ~/missions   Fichiers à sortir vers ton PC : ~/sortie\n'
+  printf '  \e[32mmission\e[0m liste · \e[32mmission 01\e[0m énoncé · \e[32mmission 01 --indice\e[0m · \e[32msoumettre FLAG{...}\e[0m\n'
+  printf 'Cibles web : http://station.local:8080 · http://registre.station.local:8090 (curl, ou ton navigateur sur http://localhost:8080)\n\n'
+fi
